@@ -1,0 +1,25 @@
+# Node.js
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Private training data
+data-science/datasets/raw/
+data-science/datasets/processed/
+backups/
+
+# Logs
+*.log
+
+# Operating systems
+.DS_Store
+Thumbs.db
