@@ -1,0 +1,303 @@
+/* ========================================
+   PANTALLA DE ENTRENAMIENTO
+======================================== */
+
+.workout-page,
+.workout-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.workout-routine-name {
+  margin: 0;
+  font-size: 20px;
+}
+
+.workout-day-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+}
+
+.workout-day-tabs button {
+  flex-shrink: 0;
+}
+
+
+/* ========================================
+   ENTRENAMIENTO ACTUAL
+======================================== */
+
+.workout-session-header {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.workout-session-header h2 {
+  margin: 0 0 8px;
+}
+
+.workout-session-header p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.workout-session-header .workout-save-status {
+  color: var(--color-primary);
+  font-size: 12px;
+}
+
+.workout-exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+
+/* ========================================
+   TARJETAS DE EJERCICIOS
+======================================== */
+
+.workout-exercise-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.workout-exercise-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 18px 14px;
+
+  background: transparent;
+  color: var(--color-text);
+  border: none;
+  text-align: left;
+}
+
+.workout-exercise-header h2 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.workout-exercise-header svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.exercise-completion {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.workout-exercise-content {
+  padding: 0 12px 16px;
+}
+
+
+/* ========================================
+   MARCAS ANTERIORES
+======================================== */
+
+.previous-performance {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  padding: 12px;
+  margin: 0 0 14px;
+
+  font-size: 12px;
+}
+
+.previous-performance p {
+  margin: 0 0 8px;
+}
+
+.previous-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.previous-marks span {
+  background: #27272a;
+  color: #d4d4d8;
+
+  border-radius: 6px;
+  padding: 5px 8px;
+
+  font-size: 11px;
+}
+
+
+/* ========================================
+   REGISTRO DE SERIES
+======================================== */
+
+.workout-set-grid {
+  display: grid;
+
+  grid-template-columns:
+    34px
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    42px
+    30px;
+
+  align-items: center;
+  gap: 6px;
+}
+
+.set-table-header {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.workout-set {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  padding: 8px 4px;
+  margin-bottom: 8px;
+}
+
+.set-number {
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.workout-set input[type="text"] {
+  width: 100%;
+  min-width: 0;
+
+  padding: 10px 4px;
+
+  background: #18181b;
+  color: var(--color-text);
+
+  border: 1px solid #52525b;
+  border-radius: 8px;
+
+  font-size: 16px;
+  text-align: center;
+}
+
+.workout-set input[type="checkbox"] {
+  accent-color: #22c55e;
+  cursor: pointer;
+}
+
+.set-checkbox {
+  width: 21px;
+  height: 21px;
+  justify-self: center;
+}
+
+.workout-set .icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 32px;
+}
+
+.workout-set.set-completed {
+  background: #10251a;
+  border-color: #166534;
+}
+
+.workout-set.set-completed .set-number {
+  color: #4ade80;
+}
+
+
+/* ========================================
+   DETALLES OPCIONALES
+======================================== */
+
+.set-details {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  margin-top: 10px;
+  padding: 8px;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.rir-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.rir-field input {
+  max-width: 85px;
+}
+
+.pause-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pause-field input {
+  width: 18px;
+  height: 18px;
+}
+
+.set-detail-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+
+.set-detail-summary span {
+  background: #352354;
+  color: #c4b5fd;
+
+  border-radius: 6px;
+  padding: 4px 8px;
+
+  font-size: 11px;
+}
+
+.workout-details-toggle {
+  width: 100%;
+  padding: 10px 0;
+
+  background: transparent;
+  color: var(--color-primary);
+
+  border: none;
+  font-size: 13px;
+}
+
+.finish-workout-button {
+  min-height: 50px;
+  margin-top: 10px;
+}
