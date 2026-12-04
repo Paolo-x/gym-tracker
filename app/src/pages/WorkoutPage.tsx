@@ -5,7 +5,11 @@ import {
   useSearchParams,
 } from 'react-router';
 
-import { Dumbbell } from 'lucide-react';
+import {
+  Dumbbell,
+  ArrowLeft,
+  CalendarDays,
+} from 'lucide-react';
 
 import WorkoutEditor from '../components/WorkoutEditor';
 
@@ -31,17 +35,93 @@ interface WorkoutPageProps {
   profile: Profile;
 }
 
+interface WorkoutContentProps {
+  profile: Profile;
+  date: string;
+  requestedDayId: string | null;
+}
+
+function isValidDate(date: string): boolean {
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return false;
+  }
+
+  const parsed = new Date(`${date}T12:00:00`);
+
+  return (
+    !Number.isNaN(parsed.getTime()) &&
+    getLocalDate(parsed) === date &&
+    date <= getLocalDate()
+  );
+}
+
+function formatDate(date: string): string {
+
+  return new Intl.DateTimeFormat('es-CL', {
+    dateStyle: 'full',
+  }).format(new Date(`${date}T12:00:00`));
+}
+
 export default function WorkoutPage({
   profile,
 }: WorkoutPageProps) {
 
   const [searchParams] = useSearchParams();
 
-  const requestedDayId = searchParams.get('dayId');
+  const date =
+    searchParams.get('date') ?? getLocalDate();
 
-  const { id: profileId, activeRoutineId } = profile;
+  const requestedDayId =
+    searchParams.get('dayId');
 
-  const [date] = useState(() => getLocalDate());
+  if (!isValidDate(date)) {
+
+    return (
+      <section className="workout-page">
+
+        <h1>Entrenar</h1>
+
+        <p className="form-error" role="alert">
+          La fecha seleccionada no es válida
+          o corresponde a un día futuro.
+        </p>
+
+        <Link
+          to="/"
+          className="secondary-button full-width"
+        >
+          Volver a Inicio
+        </Link>
+
+      </section>
+    );
+  }
+
+  return (
+    <WorkoutContent
+      key={
+        `${profile.id}-${profile.activeRoutineId}-${date}-${requestedDayId}`
+      }
+      profile={profile}
+      date={date}
+      requestedDayId={requestedDayId}
+    />
+  );
+}
+
+function WorkoutContent({
+  profile,
+  date,
+  requestedDayId,
+}: WorkoutContentProps) {
+
+  const {
+    id: profileId,
+    activeRoutineId,
+  } = profile;
+
+  const isToday = date === getLocalDate();
 
   const [routine, setRoutine] =
     useState<RoutineDetails | null>(null);
@@ -134,6 +214,7 @@ export default function WorkoutPage({
       } catch {
 
         if (active) {
+
           setError(
             'No se pudo cargar el entrenamiento.'
           );
@@ -202,7 +283,9 @@ export default function WorkoutPage({
     setSelectedDayId('');
     setError('');
 
-    setReloadVersion(previous => previous + 1);
+    setReloadVersion(
+      previous => previous + 1
+    );
   }
 
   const selectedDay = routine?.days.find(
@@ -217,7 +300,43 @@ export default function WorkoutPage({
   return (
     <section className="workout-page">
 
-      <h1>Entrenar</h1>
+      <div className="section-header">
+
+        <h1>
+          {isToday ? 'Entrenar' : 'Historial'}
+        </h1>
+
+        {!isToday && (
+
+          <Link
+            to="/"
+            className="secondary-button"
+            aria-label="Volver al calendario de Inicio"
+          >
+            <ArrowLeft size={18} />
+          </Link>
+
+        )}
+
+      </div>
+
+      <article className="home-card">
+
+        <CalendarDays size={22} />
+
+        <p className="training-date">
+          {isToday ? 'Hoy · ' : ''}
+          {formatDate(date)}
+        </p>
+
+        {!isToday && !workout && !loading && (
+          <p>
+            Puedes registrar un entrenamiento
+            para esta fecha.
+          </p>
+        )}
+
+      </article>
 
       {loading ? (
 
@@ -276,6 +395,13 @@ export default function WorkoutPage({
                 {routine.routine.name}
               </h2>
 
+              {!isToday && (
+                <p>
+                  Selecciona el día de la rutina
+                  que realizaste en esa fecha.
+                </p>
+              )}
+
               <div className="workout-day-tabs">
 
                 {routine.days.map(day => (
@@ -306,7 +432,12 @@ export default function WorkoutPage({
 
                   <h2>{selectedDay.name}</h2>
 
-                  <p>{exerciseCount} ejercicios</p>
+                  <p>
+                    {exerciseCount}{' '}
+                    {exerciseCount === 1
+                      ? 'ejercicio'
+                      : 'ejercicios'}
+                  </p>
 
                   <button
                     type="button"
@@ -319,8 +450,10 @@ export default function WorkoutPage({
                     <Dumbbell size={20} />
 
                     {starting
-                      ? 'Iniciando...'
-                      : 'Empezar entrenamiento'}
+                      ? 'Cargando...'
+                      : isToday
+                        ? 'Empezar entrenamiento'
+                        : 'Registrar entrenamiento'}
 
                   </button>
 

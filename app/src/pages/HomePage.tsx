@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import WeeklyOverview from '../components/WeeklyOverview';
+import WorkoutCalendar from '../components/WorkoutCalendar';
 
 import { getTrainingPlan } from '../services/scheduleService';
 import { getWorkoutByDate } from '../services/workoutService';
@@ -67,7 +68,10 @@ export default function HomePage({
       30000
     );
 
-    window.addEventListener('focus', refreshDate);
+    window.addEventListener(
+      'focus',
+      refreshDate
+    );
 
     document.addEventListener(
       'visibilitychange',
@@ -158,19 +162,15 @@ export default function HomePage({
   const totalSets = workout?.sets.length ?? 0;
 
   const completedExercises = new Set(
-
     workout?.sets
       .filter(set => set.completed)
       .map(set => set.exerciseId) ?? []
-
   ).size;
 
   const totalExercises = new Set(
-
     workout?.sets.map(
       set => set.exerciseId
     ) ?? []
-
   ).size;
 
   return (
@@ -234,6 +234,7 @@ export default function HomePage({
               <p>
 
                 {completedExercises}{' '}
+
                 {completedExercises === 1
                   ? 'ejercicio realizado'
                   : 'ejercicios realizados'}
@@ -241,6 +242,7 @@ export default function HomePage({
                 {' · '}
 
                 {completedSets}{' '}
+
                 {completedSets === 1
                   ? 'serie'
                   : 'series'}
@@ -346,6 +348,7 @@ export default function HomePage({
                 {' · '}
 
                 {plan.today.exerciseCount}{' '}
+
                 {plan.today.exerciseCount === 1
                   ? 'ejercicio'
                   : 'ejercicios'}
@@ -443,6 +446,7 @@ export default function HomePage({
 
                     <p>
                       {plan.next.exerciseCount}{' '}
+
                       {plan.next.exerciseCount === 1
                         ? 'ejercicio'
                         : 'ejercicios'}
@@ -468,6 +472,11 @@ export default function HomePage({
         </>
 
       )}
+
+      <WorkoutCalendar
+        profileId={profile.id}
+        today={date}
+      />
 
     </section>
   );
