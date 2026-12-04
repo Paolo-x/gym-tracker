@@ -1,6 +1,10 @@
 import PersonalRecordsPanel from './PersonalRecordsPanel';
 
-import RmCalculators from '../components/RmCalculators';
+import ExerciseProgressChart
+  from '../components/ExerciseProgressChart';
+
+import RmCalculators
+  from '../components/RmCalculators';
 
 import type { Profile } from '../models/Profile';
 
@@ -17,6 +21,10 @@ export default function ProgressPage({
 
       <PersonalRecordsPanel
         profile={profile}
+      />
+
+      <ExerciseProgressChart
+        profileId={profile.id}
       />
 
       <RmCalculators

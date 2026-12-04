@@ -1,0 +1,245 @@
+/* ========================================
+   SECCIÓN DE EVOLUCIÓN
+======================================== */
+
+.exercise-progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  min-width: 0;
+}
+
+.exercise-progress-section .section-header h2 {
+  margin: 0;
+}
+
+.exercise-progress-section .section-header svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+
+/* ========================================
+   SELECTOR DE EJERCICIOS
+======================================== */
+
+.progress-exercise-label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.progress-exercise-select {
+  width: 100%;
+  min-width: 0;
+
+  padding: 14px;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+
+  font-size: 16px;
+
+  cursor: pointer;
+}
+
+
+/* ========================================
+   SELECTOR DE PERÍODOS
+======================================== */
+
+.progress-period-selector {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 5px;
+  padding: 5px;
+
+  background: var(--color-background);
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.progress-period-button {
+  min-height: 38px;
+
+  background: transparent;
+  color: var(--color-text-secondary);
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.progress-period-button.progress-period-active {
+  background: #6d28d9;
+  color: #ffffff;
+}
+
+
+/* ========================================
+   MEJOR MARCA
+======================================== */
+
+.progress-best-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 8px 0;
+}
+
+.progress-best-mark > span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.progress-best-mark > strong {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+
+  color: var(--color-primary);
+
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.progress-best-mark > strong > span {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.progress-best-mark > p {
+  margin: 0;
+  font-size: 13px;
+}
+
+
+/* ========================================
+   GRÁFICO
+======================================== */
+
+.exercise-chart-container {
+  width: 100%;
+  min-width: 0;
+  height: 240px;
+
+  font-size: 12px;
+}
+
+.exercise-chart-container .recharts-wrapper {
+  outline: none;
+}
+
+.progress-chart-help {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ========================================
+   ESTADÍSTICAS
+======================================== */
+
+.progress-statistics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+.progress-stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+
+  min-width: 0;
+
+  padding: 14px;
+
+  background: var(--color-background);
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.progress-stat-card > span {
+  color: var(--color-text-secondary);
+
+  font-size: 12px;
+}
+
+.progress-stat-card > strong {
+  color: var(--color-primary);
+
+  font-size: 17px;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   ESTADO VACÍO
+======================================== */
+
+.exercise-progress-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 28px 10px;
+
+  text-align: center;
+}
+
+.exercise-progress-empty svg {
+  color: var(--color-primary);
+}
+
+.exercise-progress-empty p {
+  margin: 0;
+
+  font-size: 14px;
+}
+
+.exercise-progress-empty span {
+  color: var(--color-text-secondary);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 360px) {
+
+  .progress-stat-card {
+    padding: 10px;
+  }
+
+  .progress-stat-card > strong {
+    font-size: 14px;
+  }
+
+  .exercise-chart-container {
+    height: 210px;
+  }
+}
