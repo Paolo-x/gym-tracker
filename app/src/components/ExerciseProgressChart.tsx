@@ -20,17 +20,24 @@ import {
 } from 'recharts';
 
 import {
-  getProgressSamples,
-  getProgressExercises,
-  buildExerciseProgress,
-} from '../services/progressService';
-
-import { getLocalDate } from '../utils/dateUtils';
+  observeRmProgress,
+  buildRmProgress,
+} from '../services/rmProgressService';
 
 import type {
-  ProgressPeriod,
-  ExerciseProgressSample,
-} from '../types/ExerciseProgress';
+  RmProgressPeriod,
+  RmProgressPoint,
+} from '../services/rmProgressService';
+
+import type {
+  PersonalRecordDetails,
+} from '../models/PersonalRecordHistory';
+
+import { defaultPersonalRecords }
+  from '../constants/personalRecords';
+
+import { getLocalDate }
+  from '../utils/dateUtils';
 
 import './ExerciseProgressChart.css';
 
@@ -38,7 +45,7 @@ interface ExerciseProgressChartProps {
   profileId: string;
 }
 
-const periods: ProgressPeriod[] = [
+const periods: RmProgressPeriod[] = [
   '1M',
   '3M',
   '6M',
@@ -52,195 +59,157 @@ function formatWeight(weightKg: number): string {
   }).format(weightKg);
 }
 
-function formatAxisDate(
-  date: string,
-  period: ProgressPeriod
-): string {
+function formatAxisDate(key: string): string {
 
-  const parsedDate = new Date(
-    `${date}T12:00:00`
+  const date = key.split('#')[0];
+
+  return new Intl.DateTimeFormat('es-CL', {
+    day: 'numeric',
+    month: 'short',
+  }).format(
+    new Date(`${date}T12:00:00`)
   );
-
-  return new Intl.DateTimeFormat(
-    'es-CL',
-
-    period === '1M'
-      ? {
-          day: 'numeric',
-        }
-      : {
-          month: 'short',
-        }
-
-  ).format(parsedDate);
 }
 
-function formatTooltipDate(
-  date: string,
-  period: ProgressPeriod
-): string {
+function formatTooltipDate(key: string): string {
 
-  return new Intl.DateTimeFormat(
-    'es-CL',
+  const date = key.split('#')[0];
 
-    period === '1M'
-      ? {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }
-      : {
-          month: 'long',
-          year: 'numeric',
-        }
-
-  ).format(
+  return new Intl.DateTimeFormat('es-CL', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(
     new Date(`${date}T12:00:00`)
   );
 }
 
 function formatMark(
-  sample: ExerciseProgressSample | null
+  point: RmProgressPoint | null
 ): string {
 
-  if (!sample) {
+  if (!point) {
     return '—';
   }
 
-  return `${formatWeight(
-    sample.weightKg
-  )} kg × ${sample.reps}`;
+  return `${formatWeight(point.weightKg)} kg × 1`;
 }
 
 export default function ExerciseProgressChart({
   profileId,
 }: ExerciseProgressChartProps) {
 
-  const [samples, setSamples] = useState<
-    ExerciseProgressSample[]
+  const [records, setRecords] = useState<
+    PersonalRecordDetails[]
   >([]);
 
   const [selectedKey, setSelectedKey] =
     useState('');
 
   const [period, setPeriod] =
-    useState<ProgressPeriod>('6M');
-
-  const [today] = useState(
-    () => getLocalDate()
-  );
+    useState<RmProgressPeriod>('6M');
 
   const [loading, setLoading] =
     useState(true);
 
-  const [error, setError] = useState('');
+  const [error, setError] =
+    useState('');
 
   const [reloadVersion, setReloadVersion] =
     useState(0);
 
+  const today = getLocalDate();
+
   useEffect(() => {
 
-    let active = true;
+    const subscription = observeRmProgress(
+      profileId
+    ).subscribe({
 
-    async function loadProgress() {
+      next: result => {
 
-      try {
+        setRecords(result);
+        setError('');
+        setLoading(false);
 
-        const result = await getProgressSamples(
-          profileId,
-          today
+      },
+
+      error: () => {
+
+        setError(
+          'No se pudo cargar la evolución de tus RM.'
         );
 
-        if (active) {
+        setLoading(false);
+      },
 
-          setSamples(result);
-          setError('');
-
-        }
-
-      } catch {
-
-        if (active) {
-
-          setError(
-            'No se pudo cargar la evolución de tus ejercicios.'
-          );
-
-        }
-
-      } finally {
-
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadProgress();
+    });
 
     return () => {
-      active = false;
+      subscription.unsubscribe();
     };
 
-  }, [
-    profileId,
-    today,
-    reloadVersion,
-  ]);
+  }, [profileId, reloadVersion]);
 
-  const exercises = useMemo(
-    () => getProgressExercises(samples),
-    [samples]
-  );
+  const availableRecords = useMemo(() => {
 
-  const selectedExercise =
-    exercises.find(
-      exercise => exercise.key === selectedKey
-    ) ?? exercises[0];
+    return defaultPersonalRecords.flatMap(item => {
 
-  const activeExerciseKey =
-    selectedExercise?.key ?? '';
+      const details = records.find(
+        entry =>
+          entry.record.recordKey === item.key
+      );
+
+      return details ? [details] : [];
+    });
+
+  }, [records]);
+
+  const selectedRecord =
+
+    availableRecords.find(
+      item =>
+        item.record.recordKey === selectedKey
+    ) ?? availableRecords[0];
+
+  const activeKey =
+    selectedRecord?.record.recordKey ?? '';
+
+  const selectedDefinition =
+    defaultPersonalRecords.find(
+      item => item.key === activeKey
+    );
 
   const progress = useMemo(
-    () => buildExerciseProgress(
-      samples,
-      activeExerciseKey,
+
+    () => buildRmProgress(
+      selectedRecord?.history ?? [],
       period,
       today
     ),
 
     [
-      samples,
-      activeExerciseKey,
+      selectedRecord,
       period,
       today,
     ]
   );
 
-  const hasData = progress.best !== null;
+  const hasData = progress.points.length > 0;
 
   const isWeighted =
-    selectedExercise?.loadType === 'WEIGHTED';
-
-  const isBodyweight =
-    selectedExercise?.loadType === 'BODYWEIGHT';
-
-  const recordedPoints = progress.points.filter(
-    point => point.weightKg !== null
-  ).length;
+    selectedDefinition?.weighted === true;
 
   const chartLabel = isWeighted
-    ? 'Lastre máximo'
-    : isBodyweight
-      ? 'Carga adicional'
-      : 'Peso máximo';
+    ? 'RM de lastre'
+    : 'RM';
 
   return (
     <section className="home-card exercise-progress-section">
 
       <div className="section-header">
 
-        <h2>Evolución de cargas</h2>
+        <h2>Evolución de RM</h2>
 
         <TrendingUp size={24} />
 
@@ -277,19 +246,19 @@ export default function ExerciseProgressChart({
 
         </>
 
-      ) : exercises.length === 0 ? (
+      ) : availableRecords.length === 0 ? (
 
         <div className="exercise-progress-empty">
 
           <ChartNoAxesCombined size={38} />
 
           <p>
-            No hay entrenamientos registrados.
+            No hay récords personales registrados.
           </p>
 
           <span>
-            Completa un entrenamiento para
-            visualizar tu evolución.
+            Registra un RM para comenzar
+            a visualizar tu evolución.
           </span>
 
         </div>
@@ -308,33 +277,21 @@ export default function ExerciseProgressChart({
           <select
             id="progress-exercise"
             className="progress-exercise-select"
-            value={activeExerciseKey}
+            value={activeKey}
 
             onChange={event =>
               setSelectedKey(event.target.value)
             }
           >
 
-            {exercises.map(exercise => (
+            {availableRecords.map(item => (
 
               <option
-                key={exercise.key}
-                value={exercise.key}
+                key={item.record.recordKey}
+                value={item.record.recordKey}
               >
 
-                {exercise.name}
-
-                {exercises.some(
-                  item =>
-                    item.exerciseId === exercise.exerciseId &&
-                    item.key !== exercise.key
-                )
-                  ? exercise.loadType === 'WEIGHTED'
-                    ? ' (lastre)'
-                    : exercise.loadType === 'BODYWEIGHT'
-                      ? ' (peso corporal)'
-                      : ' (carga externa)'
-                  : ''}
+                {item.record.exerciseName}
 
               </option>
 
@@ -379,7 +336,7 @@ export default function ExerciseProgressChart({
               <ChartNoAxesCombined size={34} />
 
               <p>
-                No hay registros en este período.
+                No hay RM registrados en este período.
               </p>
 
               <span>
@@ -395,7 +352,9 @@ export default function ExerciseProgressChart({
               <div className="progress-best-mark">
 
                 <span>
-                  {chartLabel} del período
+                  {isWeighted
+                    ? 'Mayor RM de lastre del período'
+                    : 'Mayor RM del período'}
                 </span>
 
                 <strong>
@@ -404,13 +363,9 @@ export default function ExerciseProgressChart({
                     progress.best?.weightKg ?? 0
                   )}
 
-                  <span>kg</span>
+                  <span>kg × 1</span>
 
                 </strong>
-
-                <p>
-                  {formatMark(progress.best)}
-                </p>
 
               </div>
 
@@ -418,7 +373,9 @@ export default function ExerciseProgressChart({
                 className="exercise-chart-container"
                 role="group"
                 aria-label={
-                  `Evolución de ${selectedExercise.name}`
+                  `Evolución de ${
+                    selectedRecord?.record.exerciseName ?? 'RM'
+                  }`
                 }
               >
 
@@ -445,10 +402,10 @@ export default function ExerciseProgressChart({
                     />
 
                     <XAxis
-                      dataKey="date"
+                      dataKey="key"
 
-                      tickFormatter={date =>
-                        formatAxisDate(date, period)
+                      tickFormatter={value =>
+                        formatAxisDate(String(value))
                       }
 
                       tick={{
@@ -513,14 +470,14 @@ export default function ExerciseProgressChart({
 
                       labelFormatter={label =>
                         formatTooltipDate(
-                          String(label),
-                          period
+                          String(label)
                         )
                       }
 
                       formatter={value => [
+
                         typeof value === 'number'
-                          ? `${formatWeight(value)} kg`
+                          ? `${formatWeight(value)} kg × 1`
                           : String(value ?? ''),
 
                         chartLabel,
@@ -537,16 +494,14 @@ export default function ExerciseProgressChart({
                       stroke="#a78bfa"
                       strokeWidth={3}
 
-                      connectNulls
-
                       dot={{
-                        r: 4,
+                        r: 5,
                         fill: '#a78bfa',
                         stroke: '#a78bfa',
                       }}
 
                       activeDot={{
-                        r: 6,
+                        r: 7,
                         stroke: '#ffffff',
                         strokeWidth: 2,
                       }}
@@ -560,20 +515,11 @@ export default function ExerciseProgressChart({
 
               </div>
 
-              {recordedPoints === 1 && (
+              {progress.recordCount === 1 && (
 
                 <p className="progress-chart-help">
-                  Todavía hay un solo punto registrado
-                  en este período.
-                </p>
-
-              )}
-
-              {isBodyweight && (
-
-                <p className="progress-chart-help">
-                  Este ejercicio registra peso corporal
-                  sin carga adicional.
+                  Todavía hay una sola marca
+                  registrada en este período.
                 </p>
 
               )}
@@ -602,7 +548,7 @@ export default function ExerciseProgressChart({
 
                 <div className="progress-stat-card">
 
-                  <span>Mayor carga</span>
+                  <span>Mayor RM</span>
 
                   <strong>
                     {formatMark(progress.best)}
@@ -612,23 +558,15 @@ export default function ExerciseProgressChart({
 
                 <div className="progress-stat-card">
 
-                  <span>Entrenamientos</span>
+                  <span>Marcas registradas</span>
 
                   <strong>
-                    {progress.trainingCount}
+                    {progress.recordCount}
                   </strong>
 
                 </div>
 
               </div>
-
-              <p className="progress-chart-help">
-
-                {period === '1M'
-                  ? 'Máxima carga registrada por día.'
-                  : 'Máxima carga registrada por mes.'}
-
-              </p>
 
             </>
 
