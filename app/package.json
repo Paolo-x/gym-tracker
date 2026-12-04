@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dnd-kit/dom": "^0.5.3",
+    "@dnd-kit/react": "^0.5.3",
     "dexie": "^4.4.7",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",

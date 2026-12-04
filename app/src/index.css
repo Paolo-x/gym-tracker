@@ -555,3 +555,254 @@ input[type="checkbox"] {
   color: #4ade80;
   font-size: 14px;
 }
+
+/* ========================================
+   REORDENAMIENTO DE EJERCICIOS
+======================================== */
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+  width: 36px;
+  height: 44px;
+
+  padding: 0;
+  background: transparent;
+  border: none;
+
+  color: var(--color-text-secondary);
+
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+  color: var(--color-primary);
+}
+
+.sortable-exercise-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.routine-exercise-row.dragging {
+  background: #2e2148;
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 16px #00000050;
+  z-index: 10;
+}
+
+.routine-exercise-row .danger-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ========================================
+   PANTALLA DE INICIO
+======================================== */
+
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-header h1 {
+  font-size: 26px;
+  margin: 0;
+}
+
+.home-header .home-brand {
+  color: var(--color-primary);
+  font-size: 13px;
+  margin: 2px 0 0;
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+
+  background: #2e2148;
+  color: #c4b5fd;
+
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.home-greeting p {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.home-greeting h2 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.home-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.home-card h2 {
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+
+.home-card h3 {
+  margin: 12px 0 6px;
+}
+
+.home-card p {
+  line-height: 1.5;
+}
+
+.home-card a {
+  text-decoration: none;
+}
+
+.today-training {
+  background: linear-gradient(
+    145deg,
+    #261a40,
+    #18181b
+  );
+
+  border-color: #6d28d9;
+}
+
+.today-training h2,
+.today-rest h2 {
+  font-size: 25px;
+}
+
+.home-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  background: #352354;
+  color: #c4b5fd;
+  border-radius: 14px;
+
+  margin-bottom: 14px;
+}
+
+.today-rest .home-card-icon {
+  background: #27272a;
+  color: #a5b4fc;
+}
+
+.training-date {
+  text-transform: capitalize;
+}
+
+.next-training {
+  scroll-margin-bottom: 110px;
+}
+
+.next-training svg {
+  color: var(--color-primary);
+}
+
+
+/* ========================================
+   PLANIFICACIÓN SEMANAL
+======================================== */
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.week-day-label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.week-day-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+  max-width: 100%;
+  border-radius: 50%;
+}
+
+.training-day {
+  background: #6d28d9;
+  color: #ffffff;
+}
+
+.rest-day {
+  background: #27272a;
+  color: #a1a1aa;
+}
+
+.week-day-number {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.week-day.current-day {
+  border-color: var(--color-primary);
+  background: #2e2148;
+}
+
+.current-day .week-day-label,
+.current-day .week-day-number {
+  color: #c4b5fd;
+}
+
+.week-legend {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-top: 16px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}

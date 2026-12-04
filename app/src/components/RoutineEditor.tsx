@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import ExercisePicker from './ExercisePicker';
+import SortableExerciseList from './SortableExerciseList';
 
 import { weekdays } from '../constants/weekdays';
 
@@ -120,33 +121,6 @@ export default function RoutineEditor({
     });
   }
 
-  function moveExercise(
-    dayId: string,
-    index: number,
-    direction: -1 | 1
-  ) {
-    const day = draft.days.find(item => item.id === dayId);
-
-    if (!day) {
-      return;
-    }
-
-    const exerciseIds = [...day.exerciseIds];
-    const targetIndex = index + direction;
-
-    const current = exerciseIds[index];
-    const target = exerciseIds[targetIndex];
-
-    if (!current || !target) {
-      return;
-    }
-
-    exerciseIds[index] = target;
-    exerciseIds[targetIndex] = current;
-
-    updateDay(dayId, { exerciseIds });
-  }
-
   const pickerDay = draft.days.find(
     day => day.id === pickerDayId
   );
@@ -242,66 +216,16 @@ export default function RoutineEditor({
             <p>Todavía no hay ejercicios.</p>
           )}
 
-          <div className="routine-exercises">
-
-            {day.exerciseIds.map((exerciseId, index) => {
-
-              const exercise = exercises.find(
-                item => item.id === exerciseId
-              );
-
-              return (
-                <div
-                  key={exerciseId}
-                  className="routine-exercise-row"
-                >
-                  <span>
-                    {index + 1}. {exercise?.name ?? 'Ejercicio no disponible'}
-                  </span>
-
-                  <div className="exercise-actions">
-
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label="Subir ejercicio"
-                      disabled={index === 0}
-                      onClick={() =>
-                        moveExercise(day.id, index, -1)
-                      }
-                    >
-                      ↑
-                    </button>
-
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label="Bajar ejercicio"
-                      disabled={index === day.exerciseIds.length - 1}
-                      onClick={() =>
-                        moveExercise(day.id, index, 1)
-                      }
-                    >
-                      ↓
-                    </button>
-
-                    <button
-                      type="button"
-                      className="icon-button danger-button"
-                      aria-label="Quitar ejercicio"
-                      onClick={() =>
-                        removeExercise(day.id, exerciseId)
-                      }
-                    >
-                      ×
-                    </button>
-
-                  </div>
-                </div>
-              );
-            })}
-
-          </div>
+          <SortableExerciseList
+            exerciseIds={day.exerciseIds}
+            exercises={exercises}
+            onReorder={exerciseIds =>
+              updateDay(day.id, { exerciseIds })
+            }
+            onRemove={exerciseId =>
+              removeExercise(day.id, exerciseId)
+            }
+          />
 
           <button
             type="button"

@@ -77,8 +77,13 @@ function App() {
           />
 
           <Route
-            path="routines"
-            element={<RoutinesPage />}
+          path="routines"
+          element={
+          <RoutinesPage
+          profile={profile}
+          onProfileChanged={setProfile}
+          />
+                }
           />
 
           <Route
