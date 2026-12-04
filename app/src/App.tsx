@@ -12,6 +12,7 @@ import HomePage from './pages/HomePage';
 import RoutinesPage from './pages/RoutinesPage';
 import WorkoutPage from './pages/WorkoutPage';
 import ProgressPage from './pages/ProgressPage';
+import ProfilePage from './pages/ProfilePage';
 
 import MainLayout from './layouts/MainLayout';
 
@@ -25,6 +26,7 @@ function App() {
     useState<Profile | undefined>();
 
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -44,9 +46,7 @@ function App() {
       } catch {
 
         if (active) {
-          setError(
-            'No se pudo cargar el perfil.'
-          );
+          setError('No se pudo cargar el perfil.');
         }
 
       } finally {
@@ -66,15 +66,11 @@ function App() {
   }, []);
 
   if (loading) {
-
     return <p>Cargando GymTracker...</p>;
-
   }
 
   if (error) {
-
     return <p role="alert">{error}</p>;
-
   }
 
   if (!profile) {
@@ -84,7 +80,6 @@ function App() {
         onProfileCreated={setProfile}
       />
     );
-
   }
 
   return (
@@ -126,10 +121,18 @@ function App() {
           />
 
           <Route
-            path="*"
+            path="profile"
             element={
-              <Navigate to="/" replace />
+              <ProfilePage
+                profile={profile}
+                onProfileChanged={setProfile}
+              />
             }
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
           />
 
         </Route>

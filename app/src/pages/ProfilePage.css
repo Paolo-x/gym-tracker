@@ -1,0 +1,131 @@
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.profile-page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-page-header h1 {
+  margin: 0;
+}
+
+.profile-back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  background: var(--color-surface);
+  color: var(--color-primary);
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  text-decoration: none;
+}
+
+.profile-avatar {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.profile-edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 0 20px;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile-large-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 76px;
+  height: 76px;
+
+  background: #352354;
+  color: #c4b5fd;
+
+  border: 1px solid #6d28d9;
+  border-radius: 50%;
+
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.profile-identity h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-edit-card .section-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.profile-edit-card .section-header svg {
+  color: var(--color-primary);
+}
+
+.profile-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-edit-form label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.profile-edit-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  padding: 14px;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  font-size: 16px;
+}
+
+.profile-edit-form .primary-button {
+  margin-top: 8px;
+  min-height: 46px;
+}
+
+.profile-success-message {
+  margin: 0;
+  padding: 12px;
+
+  background: #10251a;
+  color: #86efac;
+
+  border: 1px solid #166534;
+  border-radius: 10px;
+
+  font-size: 13px;
+}

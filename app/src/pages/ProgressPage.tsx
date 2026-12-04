@@ -3,6 +3,9 @@ import PersonalRecordsPanel from './PersonalRecordsPanel';
 import ExerciseProgressChart
   from '../components/ExerciseProgressChart';
 
+import BodyWeightProgress
+  from '../components/BodyWeightProgress';
+
 import RmCalculators
   from '../components/RmCalculators';
 
@@ -25,6 +28,10 @@ export default function ProgressPage({
 
       <ExerciseProgressChart
         profileId={profile.id}
+      />
+
+      <BodyWeightProgress
+        profile={profile}
       />
 
       <RmCalculators
