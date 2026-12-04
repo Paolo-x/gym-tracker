@@ -1,30 +1,89 @@
-:root {
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #f5f5f5;
-  background-color: #121212;
+.onboarding {
+  min-height: 100dvh;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 32px 24px;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-
-  --color-background: #121212;
-  --color-surface: #1e1e1e;
-  --color-primary: #8b5cf6;
-  --color-text: #f5f5f5;
-  --color-text-secondary: #a1a1aa;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-* {
-  box-sizing: border-box;
+.onboarding-header {
+  text-align: center;
+  margin-bottom: 32px;
 }
 
-body {
+.onboarding-header h1 {
+  font-size: 36px;
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
 }
 
-button,
-input,
-select {
-  font: inherit;
+.onboarding-header p {
+  color: var(--color-primary);
+  margin-top: 4px;
+}
+
+.onboarding-card {
+  background: var(--color-surface);
+  border: 1px solid #333;
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.onboarding-card h2 {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.onboarding-card p {
+  color: var(--color-text-secondary);
+}
+
+.onboarding-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.onboarding-card label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.onboarding-card input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.onboarding-card input:focus {
+  outline: 2px solid var(--color-primary);
+}
+
+.onboarding-card button {
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.onboarding-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.onboarding-card .form-error {
+  color: #f87171;
+  font-size: 14px;
 }
