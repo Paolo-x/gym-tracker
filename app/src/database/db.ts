@@ -12,6 +12,9 @@ import type { RoutineDay } from '../models/RoutineDay';
 import type { RoutineExercise } from '../models/RoutineExercise';
 import type { WeeklySchedule } from '../models/WeeklySchedule';
 
+import type { Workout } from '../models/Workout';
+import type { WorkoutSet } from '../models/WorkoutSet';
+
 import { initialMuscleGroups } from '../constants/muscleGroups';
 
 class GymTrackerDatabase extends Dexie {
@@ -34,6 +37,10 @@ class GymTrackerDatabase extends Dexie {
 
   declare weeklySchedules: Table<WeeklySchedule, string>;
 
+  declare workouts: Table<Workout, string>;
+
+  declare workoutSets: Table<WorkoutSet, string>;
+
   constructor() {
 
     super('GymTrackerDB');
@@ -49,9 +56,12 @@ class GymTrackerDatabase extends Dexie {
 
     this.version(2).stores({
       exercises: 'id, name, rmKind',
+
       muscleGroups: 'id, &name',
+
       exerciseMuscles:
         'id, exerciseId, muscleGroupId, &[exerciseId+muscleGroupId]',
+
     }).upgrade(async (transaction) => {
 
       await transaction
@@ -75,6 +85,18 @@ class GymTrackerDatabase extends Dexie {
 
       weeklySchedules:
         'id, routineId, routineDayId, &[routineId+weekday]',
+
+    });
+
+    // Versión 4: Entrenamientos y series
+
+    this.version(4).stores({
+
+      workouts:
+        'id, profileId, routineId, routineDayId, date, status, &[profileId+date], [profileId+status]',
+
+      workoutSets:
+        'id, workoutId, exerciseId, [workoutId+exercisePosition], &[workoutId+exerciseId+setNumber]',
 
     });
 
