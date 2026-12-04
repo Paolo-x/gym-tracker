@@ -15,31 +15,32 @@ import type { WeeklySchedule } from '../models/WeeklySchedule';
 import type { Workout } from '../models/Workout';
 import type { WorkoutSet } from '../models/WorkoutSet';
 
+import type { PersonalRecord } from '../models/PersonalRecord';
+import type { PersonalRecordHistory } from '../models/PersonalRecordHistory';
+
 import { initialMuscleGroups } from '../constants/muscleGroups';
 
 class GymTrackerDatabase extends Dexie {
 
   declare profiles: Table<Profile, string>;
-
   declare bodyWeightHistory: Table<BodyWeightHistory, string>;
 
   declare exercises: Table<Exercise, string>;
-
   declare muscleGroups: Table<MuscleGroup, string>;
-
   declare exerciseMuscles: Table<ExerciseMuscle, string>;
 
   declare routines: Table<Routine, string>;
-
   declare routineDays: Table<RoutineDay, string>;
-
   declare routineExercises: Table<RoutineExercise, string>;
-
   declare weeklySchedules: Table<WeeklySchedule, string>;
 
   declare workouts: Table<Workout, string>;
-
   declare workoutSets: Table<WorkoutSet, string>;
+
+  declare personalRecords: Table<PersonalRecord, string>;
+
+  declare personalRecordHistory:
+    Table<PersonalRecordHistory, string>;
 
   constructor() {
 
@@ -62,7 +63,7 @@ class GymTrackerDatabase extends Dexie {
       exerciseMuscles:
         'id, exerciseId, muscleGroupId, &[exerciseId+muscleGroupId]',
 
-    }).upgrade(async (transaction) => {
+    }).upgrade(async transaction => {
 
       await transaction
         .table('muscleGroups')
@@ -73,9 +74,7 @@ class GymTrackerDatabase extends Dexie {
     // Versión 3: Rutinas y planificación semanal
 
     this.version(3).stores({
-
-      routines:
-        'id, profileId, name',
+      routines: 'id, profileId, name',
 
       routineDays:
         'id, routineId, [routineId+position]',
@@ -85,24 +84,65 @@ class GymTrackerDatabase extends Dexie {
 
       weeklySchedules:
         'id, routineId, routineDayId, &[routineId+weekday]',
-
     });
 
-    // Versión 4: Entrenamientos y series
+    // Versión 4: Entrenamientos
 
     this.version(4).stores({
-
       workouts:
         'id, profileId, routineId, routineDayId, date, status, &[profileId+date], [profileId+status]',
 
       workoutSets:
         'id, workoutId, exerciseId, [workoutId+exercisePosition], &[workoutId+exerciseId+setNumber]',
+    });
+
+    // Versión 5: Marcas personales
+
+    this.version(5).stores({
+      personalRecords:
+        'id, profileId, recordKey, date, &[profileId+recordKey]',
+    });
+
+    // Versión 6: Historial de marcas personales
+
+    this.version(6).stores({
+      personalRecordHistory:
+        'id, profileId, personalRecordId, date, &[personalRecordId+sequence]',
+
+    }).upgrade(async transaction => {
+
+      const records = await transaction
+        .table<PersonalRecord, string>('personalRecords')
+        .toArray();
+
+      const history: PersonalRecordHistory[] =
+        records.map(record => ({
+          id: crypto.randomUUID(),
+
+          personalRecordId: record.id,
+          profileId: record.profileId,
+
+          sequence: 1,
+
+          weightKg: record.weightKg,
+          date: record.date,
+
+          createdAt: record.createdAt,
+          updatedAt: record.updatedAt,
+        }));
+
+      if (history.length > 0) {
+
+        await transaction
+          .table('personalRecordHistory')
+          .bulkAdd(history);
+      }
 
     });
 
     // Datos iniciales para instalaciones nuevas
 
-    this.on('populate', async (transaction) => {
+    this.on('populate', async transaction => {
 
       await transaction
         .table('muscleGroups')

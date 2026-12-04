@@ -1,0 +1,597 @@
+/* ========================================
+   PANTALLA DE PROGRESO
+======================================== */
+
+.progress-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.personal-records-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.personal-records-section .section-header h2 {
+  margin: 0;
+}
+
+.personal-records-section .section-header svg {
+  color: var(--color-primary);
+}
+
+
+/* ========================================
+   ESTADO VACÍO
+======================================== */
+
+.record-empty-state {
+  text-align: center;
+  padding: 24px 8px;
+}
+
+.record-empty-state svg {
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+
+.record-empty-state p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.record-empty-state p:last-child {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+
+/* ========================================
+   LISTADO VERTICAL DE RM
+======================================== */
+
+.personal-records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.personal-record-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 16px;
+
+  background: var(--color-background);
+
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.record-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.record-card-header > div:first-child {
+  min-width: 0;
+}
+
+.record-card-header h3 {
+  margin: 0;
+
+  color: var(--color-text);
+
+  font-size: 17px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   PESO Y FECHA
+======================================== */
+
+.record-weight {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  color: var(--color-primary);
+
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.record-weight > span {
+  color: var(--color-primary);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.record-date {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: 12px;
+}
+
+.record-load-label {
+  display: inline-block;
+
+  margin-top: 8px;
+  padding: 4px 8px;
+
+  background: #352354;
+  color: #c4b5fd;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+}
+
+.record-first-mark {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: 12px;
+}
+
+
+/* ========================================
+   COMPARACIONES
+======================================== */
+
+.record-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  padding: 10px 0;
+}
+
+.record-comparison strong {
+  font-size: 16px;
+}
+
+.record-comparison p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.record-comparison-positive {
+  color: #4ade80;
+}
+
+.record-comparison-negative {
+  color: #f87171;
+}
+
+.record-comparison-neutral {
+  color: var(--color-text-secondary);
+}
+
+.record-update-button {
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+
+/* ========================================
+   MENÚ DE OPCIONES
+======================================== */
+
+.record-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.record-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  background: transparent;
+  color: var(--color-primary);
+
+  border: none;
+  border-radius: 8px;
+
+  cursor: pointer;
+}
+
+.record-icon-button:hover {
+  background: #27272a;
+}
+
+.record-menu-options {
+  position: absolute;
+
+  top: calc(100% + 6px);
+  right: 0;
+
+  z-index: 20;
+
+  min-width: 160px;
+
+  padding: 6px;
+
+  background: #27272a;
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  box-shadow: 0 8px 24px #00000055;
+}
+
+.record-menu-options button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+
+  padding: 12px;
+
+  background: transparent;
+  color: var(--color-text);
+
+  border: none;
+  border-radius: 8px;
+
+  text-align: left;
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+.record-menu-options button:hover {
+  background: #3f3f46;
+}
+
+.record-menu-options .record-menu-delete {
+  color: var(--color-error);
+}
+
+
+/* ========================================
+   HISTORIAL DE MARCAS
+======================================== */
+
+.record-history {
+  margin-top: 4px;
+}
+
+.record-history summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 10px 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: 13px;
+
+  cursor: pointer;
+  list-style: none;
+}
+
+.record-history summary::-webkit-details-marker {
+  display: none;
+}
+
+.record-history[open] summary {
+  color: var(--color-primary);
+}
+
+.record-history-list {
+  display: flex;
+  flex-direction: column;
+
+  margin-top: 8px;
+}
+
+.record-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  padding: 12px 0;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.record-history-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.record-history-item > div strong {
+  font-size: 14px;
+}
+
+.record-history-item > div span {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.record-history-item > span {
+  font-size: 12px;
+}
+
+.record-history-initial {
+  color: var(--color-text-secondary);
+}
+
+.record-total-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 12px;
+  margin-top: 8px;
+
+  background: #18181b;
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.record-total-progress > span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.record-total-progress strong {
+  font-size: 18px;
+}
+
+
+/* ========================================
+   EDITOR DE RM
+======================================== */
+
+.record-editor {
+  scroll-margin-bottom: 110px;
+}
+
+.record-editor .section-header {
+  margin-bottom: 16px;
+}
+
+.record-editor .section-header h2 {
+  margin: 0;
+}
+
+.record-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.record-form label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.record-form input,
+.record-form select {
+  width: 100%;
+  min-width: 0;
+
+  padding: 12px;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  font-size: 16px;
+}
+
+.record-form input[readonly] {
+  color: var(--color-text-secondary);
+  background: #27272a;
+}
+
+.record-weight-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.record-weight-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-weight-field > span {
+  flex-shrink: 0;
+
+  color: var(--color-primary);
+
+  font-size: 15px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.record-form .record-field-help {
+  margin: 0;
+  font-size: 12px;
+}
+
+
+/* ========================================
+   RM ACTUAL Y PREVISUALIZACIÓN
+======================================== */
+
+.record-current-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 16px;
+
+  background: var(--color-background);
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.record-current-mark > span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.record-current-mark > strong {
+  color: var(--color-primary);
+  font-size: 24px;
+}
+
+.record-current-mark p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.record-improvement-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 14px;
+
+  background: #10251a;
+  color: #86efac;
+
+  border: 1px solid #166534;
+  border-radius: 12px;
+}
+
+.record-improvement-preview > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.record-improvement-preview span {
+  font-size: 12px;
+}
+
+.record-improvement-preview strong {
+  font-size: 20px;
+}
+
+
+/* ========================================
+   MENSAJES Y ADVERTENCIAS
+======================================== */
+
+.record-edit-warning {
+  padding: 14px;
+
+  background: #29200f;
+  color: #fcd34d;
+
+  border: 1px solid #854d0e;
+  border-radius: 10px;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.record-success-message {
+  margin: 0;
+  padding: 12px;
+
+  background: #10251a;
+  color: #86efac;
+
+  border: 1px solid #166534;
+  border-radius: 10px;
+
+  font-size: 13px;
+}
+
+
+/* ========================================
+   VENTANAS DE CONFIRMACIÓN
+======================================== */
+
+.record-confirmation-dialog {
+  width: calc(100% - 40px);
+  max-width: 400px;
+
+  max-height: 85dvh;
+  overflow-y: auto;
+
+  padding: 22px;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+
+  box-shadow: 0 12px 40px #00000066;
+}
+
+.record-confirmation-dialog::backdrop {
+  background: #000000b3;
+  backdrop-filter: blur(4px);
+}
+
+.record-confirmation-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.record-confirmation-dialog p {
+  margin: 0 0 20px;
+
+  color: var(--color-text-secondary);
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  white-space: pre-line;
+}
+
+.record-confirmation-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.record-confirmation-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.record-confirmation-actions .record-danger-confirm {
+  background: #b91c1c;
+  color: #ffffff;
+  border-color: #b91c1c;
+}

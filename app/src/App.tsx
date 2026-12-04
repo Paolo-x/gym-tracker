@@ -44,7 +44,9 @@ function App() {
       } catch {
 
         if (active) {
-          setError('No se pudo cargar el perfil.');
+          setError(
+            'No se pudo cargar el perfil.'
+          );
         }
 
       } finally {
@@ -64,19 +66,25 @@ function App() {
   }, []);
 
   if (loading) {
+
     return <p>Cargando GymTracker...</p>;
+
   }
 
   if (error) {
+
     return <p role="alert">{error}</p>;
+
   }
 
   if (!profile) {
+
     return (
       <OnboardingPage
         onProfileCreated={setProfile}
       />
     );
+
   }
 
   return (
@@ -112,7 +120,9 @@ function App() {
 
           <Route
             path="progress"
-            element={<ProgressPage />}
+            element={
+              <ProgressPage profile={profile} />
+            }
           />
 
           <Route
