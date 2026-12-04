@@ -202,7 +202,18 @@ function RmEvolutionContent({
     ]
   );
 
-  const hasData = progress.points.length > 0;
+  // Cantidad total de RM del ejercicio.
+
+  const totalRecords =
+    selectedRecord?.history.length ?? 0;
+
+  const hasEnoughRecords =
+    totalRecords >= 2;
+
+  // Cantidad de RM dentro del período seleccionado.
+
+  const hasEnoughPeriodRecords =
+    progress.recordCount >= 2;
 
   const isWeighted =
     selectedDefinition?.weighted === true;
@@ -293,45 +304,20 @@ function RmEvolutionContent({
 
           </select>
 
-          <div
-            className="progress-period-selector"
-            aria-label="Período del gráfico"
-          >
-
-            {periods.map(item => (
-
-              <button
-                key={item}
-                type="button"
-                className={
-                  `progress-period-button ${
-                    period === item
-                      ? 'progress-period-active'
-                      : ''
-                  }`
-                }
-                aria-pressed={period === item}
-                onClick={() => setPeriod(item)}
-              >
-                {item}
-              </button>
-
-            ))}
-
-          </div>
-
-          {!hasData ? (
+          {!hasEnoughRecords ? (
 
             <div className="exercise-progress-empty">
 
-              <ChartNoAxesCombined size={34} />
+              <ChartNoAxesCombined size={38} />
 
               <p>
-                No hay RM registrados en este período.
+                Aún no hay suficiente información
               </p>
 
               <span>
-                Selecciona otro intervalo de tiempo.
+                Necesitas al menos dos RM registrados
+                del mismo ejercicio para visualizar
+                tu evolución y comparar tu progreso.
               </span>
 
             </div>
@@ -340,228 +326,274 @@ function RmEvolutionContent({
 
             <>
 
-              <div className="progress-best-mark">
-
-                <span>
-                  {isWeighted
-                    ? 'Mayor RM de lastre del período'
-                    : 'Mayor RM del período'}
-                </span>
-
-                <strong>
-
-                  {formatWeight(
-                    progress.best?.weightKg ?? 0
-                  )}
-
-                  <span>kg × 1</span>
-
-                </strong>
-
-              </div>
-
               <div
-                className="exercise-chart-container"
-                role="group"
-                aria-label={
-                  `Evolución de ${
-                    selectedRecord?.record.exerciseName ?? 'RM'
-                  }`
-                }
+                className="progress-period-selector"
+                aria-label="Período del gráfico"
               >
 
-                <ResponsiveContainer
-                  width="100%"
-                  height="100%"
-                >
+                {periods.map(item => (
 
-                  <LineChart
-                    data={progress.points}
-                    margin={{
-                      top: 12,
-                      right: 12,
-                      left: 0,
-                      bottom: 4,
-                    }}
+                  <button
+                    key={item}
+                    type="button"
+                    className={
+                      `progress-period-button ${
+                        period === item
+                          ? 'progress-period-active'
+                          : ''
+                      }`
+                    }
+                    aria-pressed={period === item}
+                    onClick={() => setPeriod(item)}
+                  >
+                    {item}
+                  </button>
+
+                ))}
+
+              </div>
+
+              {!hasEnoughPeriodRecords ? (
+
+                <div className="exercise-progress-empty">
+
+                  <ChartNoAxesCombined size={34} />
+
+                  <p>
+                    {progress.recordCount === 0
+                      ? 'No hay RM registrados en este período.'
+                      : 'Aún no hay suficiente información en este período.'}
+                  </p>
+
+                  <span>
+                    Selecciona un período más amplio
+                    que incluya al menos dos RM
+                    para visualizar tu evolución.
+                  </span>
+
+                </div>
+
+              ) : (
+
+                <>
+
+                  <div className="progress-best-mark">
+
+                    <span>
+                      {isWeighted
+                        ? 'Mayor RM de lastre del período'
+                        : 'Mayor RM del período'}
+                    </span>
+
+                    <strong>
+
+                      {formatWeight(
+                        progress.best?.weightKg ?? 0
+                      )}
+
+                      <span>kg × 1</span>
+
+                    </strong>
+
+                  </div>
+
+                  <div
+                    className="exercise-chart-container"
+                    role="group"
+                    aria-label={
+                      `Evolución de ${
+                        selectedRecord?.record.exerciseName ?? 'RM'
+                      }`
+                    }
                   >
 
-                    <CartesianGrid
-                      stroke="#3f3f46"
-                      strokeDasharray="3 3"
-                      vertical={false}
-                    />
+                    <ResponsiveContainer
+                      width="100%"
+                      height="100%"
+                    >
 
-                    <XAxis
-                      dataKey="key"
+                      <LineChart
+                        data={progress.points}
+                        margin={{
+                          top: 12,
+                          right: 12,
+                          left: 0,
+                          bottom: 4,
+                        }}
+                      >
 
-                      tickFormatter={value =>
-                        formatAxisDate(String(value))
-                      }
+                        <CartesianGrid
+                          stroke="#3f3f46"
+                          strokeDasharray="3 3"
+                          vertical={false}
+                        />
 
-                      tick={{
-                        fill: '#a1a1aa',
-                        fontSize: 11,
-                      }}
+                        <XAxis
+                          dataKey="key"
 
-                      axisLine={false}
-                      tickLine={false}
+                          tickFormatter={value =>
+                            formatAxisDate(String(value))
+                          }
 
-                      minTickGap={10}
-                    />
+                          tick={{
+                            fill: '#a1a1aa',
+                            fontSize: 11,
+                          }}
 
-                    <YAxis
-                      width={38}
+                          axisLine={false}
+                          tickLine={false}
 
-                      tickFormatter={value =>
-                        formatWeight(value)
-                      }
+                          minTickGap={10}
+                        />
 
-                      tick={{
-                        fill: '#a1a1aa',
-                        fontSize: 11,
-                      }}
+                        <YAxis
+                          width={38}
 
-                      axisLine={false}
-                      tickLine={false}
+                          tickFormatter={value =>
+                            formatWeight(value)
+                          }
 
-                      domain={[
-                        (minimum: number) =>
-                          Math.max(
-                            0,
-                            Math.floor(
-                              (minimum - 5) / 5
-                            ) * 5
-                          ),
+                          tick={{
+                            fill: '#a1a1aa',
+                            fontSize: 11,
+                          }}
 
-                        (maximum: number) =>
-                          Math.max(
-                            5,
-                            Math.ceil(
-                              (maximum + 5) / 5
-                            ) * 5
-                          ),
-                      ]}
-                    />
+                          axisLine={false}
+                          tickLine={false}
 
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#27272a',
-                        border: '1px solid #52525b',
-                        borderRadius: '10px',
-                      }}
+                          domain={[
+                            (minimum: number) =>
+                              Math.max(
+                                0,
+                                Math.floor(
+                                  (minimum - 5) / 5
+                                ) * 5
+                              ),
 
-                      labelStyle={{
-                        color: '#d4d4d8',
-                      }}
+                            (maximum: number) =>
+                              Math.max(
+                                5,
+                                Math.ceil(
+                                  (maximum + 5) / 5
+                                ) * 5
+                              ),
+                          ]}
+                        />
 
-                      itemStyle={{
-                        color: '#c4b5fd',
-                      }}
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#27272a',
+                            border: '1px solid #52525b',
+                            borderRadius: '10px',
+                          }}
 
-                      labelFormatter={label =>
-                        formatTooltipDate(
-                          String(label)
-                        )
-                      }
+                          labelStyle={{
+                            color: '#d4d4d8',
+                          }}
 
-                      formatter={value => [
+                          itemStyle={{
+                            color: '#c4b5fd',
+                          }}
 
-                        typeof value === 'number'
-                          ? `${formatWeight(value)} kg × 1`
-                          : String(value ?? ''),
+                          labelFormatter={label =>
+                            formatTooltipDate(
+                              String(label)
+                            )
+                          }
 
-                        chartLabel,
-                      ]}
-                    />
+                          formatter={value => [
 
-                    <Line
-                      type="linear"
+                            typeof value === 'number'
+                              ? `${formatWeight(value)} kg × 1`
+                              : String(value ?? ''),
 
-                      dataKey="weightKg"
+                            chartLabel,
+                          ]}
+                        />
 
-                      name={chartLabel}
+                        <Line
+                          type="linear"
 
-                      stroke="#a78bfa"
-                      strokeWidth={3}
+                          dataKey="weightKg"
 
-                      dot={{
-                        r: 5,
-                        fill: '#a78bfa',
-                        stroke: '#a78bfa',
-                      }}
+                          name={chartLabel}
 
-                      activeDot={{
-                        r: 7,
-                        stroke: '#ffffff',
-                        strokeWidth: 2,
-                      }}
+                          stroke="#a78bfa"
+                          strokeWidth={3}
 
-                      isAnimationActive={false}
-                    />
+                          dot={{
+                            r: 5,
+                            fill: '#a78bfa',
+                            stroke: '#a78bfa',
+                          }}
 
-                  </LineChart>
+                          activeDot={{
+                            r: 7,
+                            stroke: '#ffffff',
+                            strokeWidth: 2,
+                          }}
 
-                </ResponsiveContainer>
+                          isAnimationActive={false}
+                        />
 
-              </div>
+                      </LineChart>
 
-              {progress.recordCount === 1 && (
+                    </ResponsiveContainer>
 
-                <p className="progress-chart-help">
-                  Todavía hay una sola marca
-                  registrada en este período.
-                </p>
+                  </div>
+
+                  <div className="progress-statistics">
+
+                    <div className="progress-stat-card">
+
+                      <span>Primera marca</span>
+
+                      <strong>
+                        {formatMark(progress.first)}
+                      </strong>
+
+                    </div>
+
+                    <div className="progress-stat-card">
+
+                      <span>Última marca</span>
+
+                      <strong>
+                        {formatMark(progress.latest)}
+                      </strong>
+
+                    </div>
+
+                    <div className="progress-stat-card">
+
+                      <span>Mayor RM</span>
+
+                      <strong>
+                        {formatMark(progress.best)}
+                      </strong>
+
+                    </div>
+
+                    <div className="progress-stat-card">
+
+                      <span>Marcas registradas</span>
+
+                      <strong>
+                        {progress.recordCount}
+                      </strong>
+
+                    </div>
+
+                  </div>
+
+                  <RmProgressStatistics
+                    key={`${activeKey}-${period}`}
+                    progress={progress}
+                  />
+
+                </>
 
               )}
-
-              <div className="progress-statistics">
-
-                <div className="progress-stat-card">
-
-                  <span>Primera marca</span>
-
-                  <strong>
-                    {formatMark(progress.first)}
-                  </strong>
-
-                </div>
-
-                <div className="progress-stat-card">
-
-                  <span>Última marca</span>
-
-                  <strong>
-                    {formatMark(progress.latest)}
-                  </strong>
-
-                </div>
-
-                <div className="progress-stat-card">
-
-                  <span>Mayor RM</span>
-
-                  <strong>
-                    {formatMark(progress.best)}
-                  </strong>
-
-                </div>
-
-                <div className="progress-stat-card">
-
-                  <span>Marcas registradas</span>
-
-                  <strong>
-                    {progress.recordCount}
-                  </strong>
-
-                </div>
-
-              </div>
-
-              <RmProgressStatistics
-                key={`${activeKey}-${period}`}
-                progress={progress}
-              />
 
             </>
 
