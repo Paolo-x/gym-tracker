@@ -11,7 +11,7 @@
 .personal-records-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .personal-records-section .section-header h2 {
@@ -49,13 +49,13 @@
 
 
 /* ========================================
-   LISTADO VERTICAL DE RM
+   TARJETAS COMPACTAS DE RM
 ======================================== */
 
 .personal-records-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .personal-record-card {
@@ -65,20 +65,21 @@
 
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
 
-  padding: 16px;
+  padding: 14px;
 
   background: var(--color-background);
 
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .record-card-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .record-card-header > div:first-child {
@@ -90,57 +91,101 @@
 
   color: var(--color-text);
 
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 
   overflow-wrap: anywhere;
 }
 
-
-/* ========================================
-   PESO Y FECHA
-======================================== */
+.record-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
 .record-weight {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 
   color: var(--color-primary);
 
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 700;
 }
 
 .record-weight > span {
-  color: var(--color-primary);
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.record-date {
-  margin: 0;
-
-  color: var(--color-text-secondary);
-
-  font-size: 12px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .record-load-label {
   display: inline-block;
 
-  margin-top: 8px;
-  padding: 4px 8px;
+  margin-top: 5px;
+  padding: 3px 7px;
 
   background: #352354;
   color: #c4b5fd;
 
-  border-radius: 6px;
+  border-radius: 5px;
 
-  font-size: 11px;
+  font-size: 10px;
 }
 
+
+/* ========================================
+   BOTÓN MÁS INFORMACIÓN
+======================================== */
+
+.record-information-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+
+  min-height: 40px;
+  margin-left: auto;
+  padding: 4px 0;
+
+  background: transparent;
+  color: var(--color-text-secondary);
+
+  border: none;
+
+  font-size: 11px;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.record-information-button svg {
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.record-information-active {
+  color: var(--color-primary);
+}
+
+.record-information-active svg {
+  transform: rotate(180deg);
+}
+
+.record-information-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 12px 0 2px;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.record-date,
 .record-first-mark {
   margin: 0;
 
@@ -151,15 +196,49 @@
 
 
 /* ========================================
+   ACCIONES SIEMPRE VISIBLES
+======================================== */
+
+.record-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.record-card-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  min-width: 0;
+  min-height: 44px;
+
+  padding: 10px 6px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: normal;
+}
+
+.record-card-actions button svg {
+  flex-shrink: 0;
+}
+
+.record-edit-button {
+  color: var(--color-text-secondary);
+}
+
+
+/* ========================================
    COMPARACIONES
 ======================================== */
 
 .record-comparison {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-
-  padding: 10px 0;
+  gap: 6px;
 }
 
 .record-comparison strong {
@@ -183,11 +262,6 @@
   color: var(--color-text-secondary);
 }
 
-.record-update-button {
-  min-height: 44px;
-  margin-top: 4px;
-}
-
 
 /* ========================================
    MENÚ DE OPCIONES
@@ -203,7 +277,7 @@
   align-items: center;
   justify-content: center;
 
-  width: 36px;
+  width: 32px;
   height: 36px;
 
   background: transparent;
@@ -227,7 +301,7 @@
 
   z-index: 20;
 
-  min-width: 160px;
+  min-width: 145px;
 
   padding: 6px;
 
@@ -242,7 +316,7 @@
 .record-menu-options button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 
   width: 100%;
 
@@ -254,8 +328,8 @@
   border: none;
   border-radius: 8px;
 
+  font-size: 12px;
   text-align: left;
-  font-size: 13px;
 
   cursor: pointer;
 }
@@ -274,20 +348,19 @@
 ======================================== */
 
 .record-history {
-  margin-top: 4px;
+  padding-top: 4px;
 }
 
 .record-history summary {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
 
-  padding: 10px 0;
+  min-height: 36px;
 
   color: var(--color-text-secondary);
 
-  font-size: 13px;
+  font-size: 12px;
 
   cursor: pointer;
   list-style: none;
@@ -297,8 +370,24 @@
   display: none;
 }
 
+.record-history summary span {
+  flex: 1;
+}
+
+.record-history summary svg {
+  flex-shrink: 0;
+}
+
+.record-history-chevron {
+  transition: transform 150ms ease;
+}
+
 .record-history[open] summary {
   color: var(--color-primary);
+}
+
+.record-history[open] .record-history-chevron {
+  transform: rotate(180deg);
 }
 
 .record-history-list {
@@ -364,6 +453,71 @@
 
 .record-total-progress strong {
   font-size: 18px;
+}
+
+
+/* ========================================
+   EVOLUCIÓN DE RM DESPLEGABLE
+======================================== */
+
+.rm-evolution-heading {
+  width: 100%;
+  margin: 0;
+}
+
+.rm-evolution-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  width: 100%;
+  min-height: 32px;
+
+  padding: 0;
+
+  background: transparent;
+  color: var(--color-text);
+
+  border: none;
+
+  text-align: left;
+  font-size: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.rm-evolution-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rm-evolution-toggle svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.rm-evolution-chevron {
+  transition: transform 150ms ease;
+}
+
+.rm-evolution-toggle[aria-expanded="true"]
+.rm-evolution-chevron {
+  transform: rotate(180deg);
+}
+
+.rm-evolution-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  min-width: 0;
+
+  padding-top: 12px;
+
+  border-top: 1px solid var(--color-border);
 }
 
 
@@ -594,4 +748,32 @@
   background: #b91c1c;
   color: #ffffff;
   border-color: #b91c1c;
+}
+
+
+/* ========================================
+   PANTALLAS PEQUEÑAS
+======================================== */
+
+@media (max-width: 360px) {
+
+  .personal-record-card {
+    padding: 10px;
+  }
+
+  .record-weight {
+    font-size: 23px;
+  }
+
+  .record-weight > span {
+    font-size: 13px;
+  }
+
+  .record-information-button {
+    font-size: 10px;
+  }
+
+  .record-card-actions button {
+    font-size: 11px;
+  }
 }

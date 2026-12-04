@@ -11,6 +11,7 @@ import {
   MoreVertical,
   TrendingUp,
   History,
+  ChevronDown,
 } from 'lucide-react';
 
 import {
@@ -24,16 +25,14 @@ import type {
   SavePersonalRecordInput,
 } from '../services/personalRecordService';
 
-import {
-  defaultPersonalRecords,
-} from '../constants/personalRecords';
+import { defaultPersonalRecords }
+  from '../constants/personalRecords';
 
 import type {
   PersonalRecordKey,
 } from '../constants/personalRecords';
 
 import { getLocalDate } from '../utils/dateUtils';
-
 import type { Profile } from '../models/Profile';
 
 import type {
@@ -77,14 +76,12 @@ interface ConfirmationDialogProps {
 }
 
 function formatWeight(weight: number): string {
-
   return new Intl.NumberFormat('es-CL', {
     maximumFractionDigits: 3,
   }).format(weight);
 }
 
 function formatDate(date: string): string {
-
   return new Intl.DateTimeFormat('es-CL', {
     day: 'numeric',
     month: 'short',
@@ -93,7 +90,6 @@ function formatDate(date: string): string {
 }
 
 function formatSigned(value: number): string {
-
   const rounded = Number(value.toFixed(3));
 
   return `${rounded > 0 ? '+' : ''}${formatWeight(rounded)}`;
@@ -145,8 +141,7 @@ function ConfirmationDialog({
   onConfirm,
 }: ConfirmationDialogProps) {
 
-  const dialogRef =
-    useRef<HTMLDialogElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
 
@@ -224,11 +219,15 @@ function RecordCard({
 
   const { record, history } = details;
 
-  const [menuOpen, setMenuOpen] =
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const [informationOpen, setInformationOpen] =
     useState(false);
 
   const previous = history[history.length - 2];
   const first = history[0];
+
+  const informationId = `rm-information-${record.id}`;
 
   return (
     <article className="personal-record-card">
@@ -236,7 +235,6 @@ function RecordCard({
       <div className="record-card-header">
 
         <div>
-
           <h3>{record.exerciseName}</h3>
 
           {weighted && (
@@ -244,7 +242,6 @@ function RecordCard({
               Lastre
             </span>
           )}
-
         </div>
 
         <div className="record-menu">
@@ -259,24 +256,12 @@ function RecordCard({
               setMenuOpen(previous => !previous)
             }
           >
-            <MoreVertical size={22} />
+            <MoreVertical size={20} />
           </button>
 
           {menuOpen && (
 
             <div className="record-menu-options">
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setMenuOpen(false);
-                  onEdit();
-                }}
-              >
-                <Pencil size={16} />
-                Editar RM
-              </button>
 
               <button
                 type="button"
@@ -299,144 +284,217 @@ function RecordCard({
 
       </div>
 
-      <div className="record-weight">
+      {/* Peso actual y botón de información */}
 
-        {formatWeight(record.weightKg)}
+      <div className="record-main-row">
 
-        <span>kg × 1</span>
+        <div className="record-weight">
+
+          {formatWeight(record.weightKg)}
+
+          <span>kg × 1</span>
+
+        </div>
+
+        <button
+          type="button"
+          className={
+            `record-information-button ${
+              informationOpen ? 'record-information-active' : ''
+            }`
+          }
+          aria-expanded={informationOpen}
+          aria-controls={informationId}
+          onClick={() =>
+            setInformationOpen(previous => !previous)
+          }
+        >
+
+          <span>
+            {informationOpen
+              ? 'Menos información'
+              : 'Más información'}
+          </span>
+
+          <ChevronDown size={16} />
+
+        </button>
 
       </div>
 
-      <p className="record-date">
-        {formatDate(record.date)}
-      </p>
+      {/* Información secundaria */}
 
-      {previous ? (
-
-        <div className="record-comparison">
-
-          <strong
-            className={getComparisonClass(
-              previous.weightKg,
-              record.weightKg
-            )}
-          >
-            {formatComparison(
-              previous.weightKg,
-              record.weightKg
-            )}
-          </strong>
-
-          <p>
-            Récord anterior:{' '}
-            {formatWeight(previous.weightKg)} kg × 1
-          </p>
-
-        </div>
-
-      ) : (
-
-        <p className="record-first-mark">
-          Primera marca registrada
-        </p>
-
-      )}
-
-      <button
-        type="button"
-        className="primary-button full-width record-update-button"
-        disabled={busy}
-        onClick={onUpdate}
+      <div
+        id={informationId}
+        hidden={!informationOpen}
       >
-        <TrendingUp size={18} />
-        Actualizar RM
-      </button>
 
-      <details className="record-history">
+        {informationOpen && (
 
-        <summary>
-          <History size={16} />
-          Ver historial ({history.length})
-        </summary>
+          <div className="record-information-content">
 
-        <div className="record-history-list">
+            <p className="record-date">
+              Fecha: {formatDate(record.date)}
+            </p>
 
-          {[...history].reverse().map(item => {
+            {previous ? (
 
-            const previousItem = history.find(
-              entry =>
-                entry.sequence === item.sequence - 1
-            );
+              <div className="record-comparison">
 
-            return (
-              <div
-                className="record-history-item"
-                key={item.id}
-              >
+                <p>
+                  Récord anterior:{' '}
+                  {formatWeight(previous.weightKg)} kg × 1
+                </p>
 
-                <div>
+                <strong
+                  className={getComparisonClass(
+                    previous.weightKg,
+                    record.weightKg
+                  )}
+                >
+                  {formatComparison(
+                    previous.weightKg,
+                    record.weightKg
+                  )}
+                </strong>
 
-                  <strong>
-                    {formatWeight(item.weightKg)} kg × 1
-                  </strong>
+              </div>
 
-                  <span>
-                    {formatDate(item.date)}
-                  </span>
+            ) : (
 
-                </div>
+              <p className="record-first-mark">
+                Primera marca registrada
+              </p>
 
-                {previousItem ? (
+            )}
 
-                  <span
+            <details className="record-history">
+
+              <summary>
+
+                <History size={16} />
+
+                <span>
+                  Ver historial ({history.length})
+                </span>
+
+                <ChevronDown
+                  size={16}
+                  className="record-history-chevron"
+                />
+
+              </summary>
+
+              <div className="record-history-list">
+
+                {[...history].reverse().map(item => {
+
+                  const previousItem = history.find(
+                    entry =>
+                      entry.sequence === item.sequence - 1
+                  );
+
+                  return (
+                    <div
+                      className="record-history-item"
+                      key={item.id}
+                    >
+
+                      <div>
+
+                        <strong>
+                          {formatWeight(item.weightKg)} kg × 1
+                        </strong>
+
+                        <span>
+                          {formatDate(item.date)}
+                        </span>
+
+                      </div>
+
+                      {previousItem ? (
+
+                        <span
+                          className={getComparisonClass(
+                            previousItem.weightKg,
+                            item.weightKg
+                          )}
+                        >
+                          {formatComparison(
+                            previousItem.weightKg,
+                            item.weightKg
+                          )}
+                        </span>
+
+                      ) : (
+
+                        <span className="record-history-initial">
+                          Marca inicial
+                        </span>
+
+                      )}
+
+                    </div>
+                  );
+                })}
+
+              </div>
+
+              {first && history.length > 1 && (
+
+                <div className="record-total-progress">
+
+                  <span>Variación acumulada</span>
+
+                  <strong
                     className={getComparisonClass(
-                      previousItem.weightKg,
-                      item.weightKg
+                      first.weightKg,
+                      record.weightKg
                     )}
                   >
                     {formatComparison(
-                      previousItem.weightKg,
-                      item.weightKg
+                      first.weightKg,
+                      record.weightKg
                     )}
-                  </span>
+                  </strong>
 
-                ) : (
+                </div>
 
-                  <span className="record-history-initial">
-                    Marca inicial
-                  </span>
-
-                )}
-
-              </div>
-            );
-          })}
-
-        </div>
-
-        {first && history.length > 1 && (
-
-          <div className="record-total-progress">
-
-            <span>Variación acumulada</span>
-
-            <strong
-              className={getComparisonClass(
-                first.weightKg,
-                record.weightKg
               )}
-            >
-              {formatComparison(
-                first.weightKg,
-                record.weightKg
-              )}
-            </strong>
+
+            </details>
 
           </div>
 
         )}
 
-      </details>
+      </div>
+
+      {/* Acciones siempre visibles */}
+
+      <div className="record-card-actions">
+
+        <button
+          type="button"
+          className="primary-button record-update-button"
+          disabled={busy}
+          onClick={onUpdate}
+        >
+          <TrendingUp size={16} />
+          Actualizar RM
+        </button>
+
+        <button
+          type="button"
+          className="secondary-button record-edit-button"
+          disabled={busy}
+          onClick={onEdit}
+        >
+          <Pencil size={15} />
+          Editar RM
+        </button>
+
+      </div>
 
     </article>
   );
@@ -464,11 +522,9 @@ export default function PersonalRecordsPanel({
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState('');
 
-  const [reloadVersion, setReloadVersion] =
-    useState(0);
+  const [reloadVersion, setReloadVersion] = useState(0);
 
-  const editorRef =
-    useRef<HTMLElement>(null);
+  const editorRef = useRef<HTMLElement>(null);
 
   const editorOpen = draft !== null;
 
@@ -480,9 +536,7 @@ export default function PersonalRecordsPanel({
 
       try {
 
-        const result = await getPersonalRecords(
-          profileId
-        );
+        const result = await getPersonalRecords(profileId);
 
         if (active) {
           setRecords(result);
@@ -502,6 +556,7 @@ export default function PersonalRecordsPanel({
         if (active) {
           setLoading(false);
         }
+
       }
     }
 
@@ -516,12 +571,10 @@ export default function PersonalRecordsPanel({
   useEffect(() => {
 
     if (editorOpen) {
-
       editorRef.current?.scrollIntoView({
         behavior: 'smooth',
         block: 'nearest',
       });
-
     }
 
   }, [editorOpen]);
@@ -575,9 +628,6 @@ export default function PersonalRecordsPanel({
     selectedRecord &&
     parsedWeight > highestWeight;
 
-  // Solamente UPDATE tiene una fecha mínima.
-  // CREATE y EDIT permiten cualquier fecha pasada.
-
   const minDate = draft?.mode === 'UPDATE'
     ? selectedRecord?.record.date
     : undefined;
@@ -623,8 +673,7 @@ export default function PersonalRecordsPanel({
       recordKey: definition.key,
 
       weight: mode === 'EDIT'
-        ? String(details.record.weightKg)
-            .replace('.', ',')
+        ? String(details.record.weightKg).replace('.', ',')
         : '',
 
       date: mode === 'EDIT'
@@ -660,12 +709,10 @@ export default function PersonalRecordsPanel({
 
         ...previous.filter(
           item =>
-            item.record.recordKey !==
-            saved.record.recordKey
+            item.record.recordKey !== saved.record.recordKey
         ),
 
         saved,
-
       ]);
 
       setDraft(null);
@@ -714,9 +761,7 @@ export default function PersonalRecordsPanel({
     }
 
     if (!draft.recordKey || !selectedDefinition) {
-
       setError('Selecciona un ejercicio.');
-
       return;
     }
 
@@ -728,9 +773,7 @@ export default function PersonalRecordsPanel({
         parsedWeight === 0
       )
     ) {
-
       setError('Introduce un peso válido.');
-
       return;
     }
 
@@ -738,13 +781,11 @@ export default function PersonalRecordsPanel({
       draft.mode === 'UPDATE' &&
       parsedWeight <= highestWeight
     ) {
-
       setError(
         `El nuevo RM debe superar los ${
           formatWeight(highestWeight)
         } kg.`
       );
-
       return;
     }
 
@@ -753,9 +794,7 @@ export default function PersonalRecordsPanel({
       draft.date > getLocalDate() ||
       (minDate && draft.date < minDate)
     ) {
-
       setError('La fecha no es válida.');
-
       return;
     }
 
@@ -779,12 +818,8 @@ export default function PersonalRecordsPanel({
           }.\n\n` +
 
           `Peso: ${
-            formatWeight(
-              selectedRecord?.record.weightKg ?? 0
-            )
-          } kg → ${
-            formatWeight(parsedWeight)
-          } kg.\n` +
+            formatWeight(selectedRecord?.record.weightKg ?? 0)
+          } kg → ${formatWeight(parsedWeight)} kg.\n` +
 
           `Fecha: ${
             selectedRecord
@@ -812,7 +847,6 @@ export default function PersonalRecordsPanel({
 
         message:
           `${selectedDefinition.name}\n\n` +
-
           `${formatWeight(parsedWeight)} kg × 1\n\n` +
 
           'Mejora respecto a tu marca actual: ' +
@@ -851,8 +885,7 @@ export default function PersonalRecordsPanel({
 
       setRecords(previous =>
         previous.filter(
-          item =>
-            item.record.id !== details.record.id
+          item => item.record.id !== details.record.id
         )
       );
 
@@ -947,9 +980,7 @@ export default function PersonalRecordsPanel({
               className="secondary-button full-width"
               onClick={() => {
                 setLoading(true);
-                setReloadVersion(
-                  previous => previous + 1
-                );
+                setReloadVersion(previous => previous + 1);
               }}
             >
               Reintentar
@@ -971,9 +1002,7 @@ export default function PersonalRecordsPanel({
                   No hay récords personales registrados.
                 </p>
 
-                <p>
-                  Registra uno para comenzar.
-                </p>
+                <p>Registra uno para comenzar.</p>
 
               </div>
 
@@ -983,9 +1012,7 @@ export default function PersonalRecordsPanel({
 
                 {registeredRecords.map(item => {
 
-                  const details = recordsByKey.get(
-                    item.key
-                  );
+                  const details = recordsByKey.get(item.key);
 
                   if (!details) {
                     return null;
@@ -997,21 +1024,12 @@ export default function PersonalRecordsPanel({
                       details={details}
                       weighted={item.weighted}
                       busy={busy}
-
                       onUpdate={() =>
-                        openRecordEditor(
-                          details,
-                          'UPDATE'
-                        )
+                        openRecordEditor(details, 'UPDATE')
                       }
-
                       onEdit={() =>
-                        openRecordEditor(
-                          details,
-                          'EDIT'
-                        )
+                        openRecordEditor(details, 'EDIT')
                       }
-
                       onDelete={() =>
                         requestDelete(details)
                       }
@@ -1119,14 +1137,11 @@ export default function PersonalRecordsPanel({
                 value={draft.recordKey}
                 disabled={busy}
                 required
-
                 onChange={event => {
 
-                  const definition =
-                    availableRecords.find(
-                      item =>
-                        item.key === event.target.value
-                    );
+                  const definition = availableRecords.find(
+                    item => item.key === event.target.value
+                  );
 
                   setDraft({
                     ...draft,
@@ -1164,19 +1179,16 @@ export default function PersonalRecordsPanel({
 
             )}
 
-            {draft.mode === 'UPDATE' &&
-              selectedRecord && (
+            {draft.mode === 'UPDATE' && selectedRecord && (
 
               <div className="record-current-mark">
 
                 <span>RM actual</span>
 
                 <strong>
-
                   {formatWeight(
                     selectedRecord.record.weightKg
                   )} kg × 1
-
                 </strong>
 
                 {highestWeight >
@@ -1215,7 +1227,6 @@ export default function PersonalRecordsPanel({
                 value={draft.weight}
                 disabled={busy}
                 required
-
                 onChange={event => {
 
                   const value = event.target.value;
@@ -1245,8 +1256,7 @@ export default function PersonalRecordsPanel({
 
             )}
 
-            {canPreviewImprovement &&
-              selectedRecord && (
+            {canPreviewImprovement && selectedRecord && (
 
               <div className="record-improvement-preview">
 
@@ -1281,8 +1291,8 @@ export default function PersonalRecordsPanel({
               value={draft.date}
               disabled={busy}
               required
-
               onChange={event => {
+
                 setDraft({
                   ...draft,
                   date: event.target.value,

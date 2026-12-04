@@ -7,6 +7,7 @@ import {
 import {
   TrendingUp,
   ChartNoAxesCombined,
+  ChevronDown,
 } from 'lucide-react';
 
 import {
@@ -42,6 +43,7 @@ import { defaultPersonalRecords }
 import { getLocalDate } from '../utils/dateUtils';
 
 import './ExerciseProgressChart.css';
+import '../pages/ProgressPage.css';
 
 interface ExerciseProgressChartProps {
   profileId: string;
@@ -97,7 +99,12 @@ function formatMark(
   return `${formatWeight(point.weightKg)} kg × 1`;
 }
 
-export default function ExerciseProgressChart({
+
+/* ========================================
+   CONTENIDO DE EVOLUCIÓN
+======================================== */
+
+function RmEvolutionContent({
   profileId,
 }: ExerciseProgressChartProps) {
 
@@ -111,11 +118,9 @@ export default function ExerciseProgressChart({
   const [period, setPeriod] =
     useState<RmProgressPeriod>('6M');
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [error, setError] =
-    useState('');
+  const [error, setError] = useState('');
 
   const [reloadVersion, setReloadVersion] =
     useState(0);
@@ -143,7 +148,6 @@ export default function ExerciseProgressChart({
         );
 
         setLoading(false);
-
       },
 
     });
@@ -164,7 +168,6 @@ export default function ExerciseProgressChart({
       );
 
       return details ? [details] : [];
-
     });
 
   }, [records]);
@@ -209,15 +212,7 @@ export default function ExerciseProgressChart({
     : 'RM';
 
   return (
-    <section className="home-card exercise-progress-section">
-
-      <div className="section-header">
-
-        <h2>Evolución de RM</h2>
-
-        <TrendingUp size={24} />
-
-      </div>
+    <div className="rm-evolution-content">
 
       {loading ? (
 
@@ -234,7 +229,6 @@ export default function ExerciseProgressChart({
           <button
             type="button"
             className="secondary-button full-width"
-
             onClick={() => {
 
               setLoading(true);
@@ -242,7 +236,6 @@ export default function ExerciseProgressChart({
               setReloadVersion(
                 previous => previous + 1
               );
-
             }}
           >
             Reintentar
@@ -282,7 +275,6 @@ export default function ExerciseProgressChart({
             id="progress-exercise"
             className="progress-exercise-select"
             value={activeKey}
-
             onChange={event =>
               setSelectedKey(event.target.value)
             }
@@ -311,7 +303,6 @@ export default function ExerciseProgressChart({
               <button
                 key={item}
                 type="button"
-
                 className={
                   `progress-period-button ${
                     period === item
@@ -319,9 +310,7 @@ export default function ExerciseProgressChart({
                       : ''
                   }`
                 }
-
                 aria-pressed={period === item}
-
                 onClick={() => setPeriod(item)}
               >
                 {item}
@@ -388,7 +377,6 @@ export default function ExerciseProgressChart({
 
                   <LineChart
                     data={progress.points}
-
                     margin={{
                       top: 12,
                       right: 12,
@@ -582,6 +570,69 @@ export default function ExerciseProgressChart({
         </>
 
       )}
+
+    </div>
+  );
+}
+
+
+/* ========================================
+   PANEL DESPLEGABLE
+======================================== */
+
+export default function ExerciseProgressChart({
+  profileId,
+}: ExerciseProgressChartProps) {
+
+  const [expanded, setExpanded] =
+    useState(false);
+
+  return (
+    <section className="home-card exercise-progress-section">
+
+      <h2 className="rm-evolution-heading">
+
+        <button
+          type="button"
+          className="rm-evolution-toggle"
+          aria-expanded={expanded}
+          aria-controls="rm-evolution-panel"
+          onClick={() =>
+            setExpanded(previous => !previous)
+          }
+        >
+
+          <span className="rm-evolution-title">
+
+            <TrendingUp size={23} />
+
+            <span>Evolución de RM</span>
+
+          </span>
+
+          <ChevronDown
+            size={22}
+            className="rm-evolution-chevron"
+          />
+
+        </button>
+
+      </h2>
+
+      <div
+        id="rm-evolution-panel"
+        hidden={!expanded}
+      >
+
+        {expanded && (
+
+          <RmEvolutionContent
+            profileId={profileId}
+          />
+
+        )}
+
+      </div>
 
     </section>
   );
