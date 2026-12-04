@@ -14,6 +14,10 @@ import type {
   DraftSetValues,
 } from '../types/WorkoutDetails';
 
+import type {
+  PreviousExercisePerformance,
+} from '../types/PreviousExercisePerformance';
+
 function validateDate(date: string): void {
 
   const parsedDate = new Date(`${date}T12:00:00`);
@@ -107,6 +111,13 @@ export async function startWorkout(
 
   const exercises = await getExercises();
 
+  const previousPerformances =
+    await workoutRepository.getPreviousExercisePerformances(
+      profileId,
+      routineExercises.map(item => item.exerciseId),
+      date
+    );
+
   const timestamp = new Date().toISOString();
 
   const workout: Workout = {
@@ -143,9 +154,21 @@ export async function startWorkout(
         );
       }
 
-      return Array.from(
-        { length: 3 },
-        (_, setIndex): WorkoutSet => ({
+      const previous = previousPerformances.get(
+        exercise.id
+      );
+
+      const previousSets = previous?.sets.filter(
+        set => set.exerciseLoadType === exercise.loadType
+      ) ?? [];
+
+      const templates: (WorkoutSet | null)[] =
+        previousSets.length > 0
+          ? previousSets
+          : Array.from({ length: 3 }, () => null);
+
+      return templates.map(
+        (previousSet, setIndex): WorkoutSet => ({
 
           id: crypto.randomUUID(),
           workoutId: workout.id,
@@ -158,12 +181,15 @@ export async function startWorkout(
           setNumber: setIndex + 1,
 
           weightKg:
-            exercise.loadType === 'BODYWEIGHT' ? 0 : null,
+            exercise.loadType === 'BODYWEIGHT'
+              ? 0
+              : previousSet?.weightKg ?? null,
 
-          reps: null,
+          reps: previousSet?.reps ?? null,
 
           rir: null,
-          pause: false,
+
+          pause: previousSet?.pause ?? false,
 
           completed: false,
         })
@@ -240,5 +266,31 @@ export async function updateDraftSet(
     workoutId,
     setId,
     values
+  );
+}
+
+export async function getPreviousExercisePerformances(
+  profileId: string,
+  exerciseIds: string[],
+  beforeDate: string = getLocalDate()
+): Promise<Map<string, PreviousExercisePerformance>> {
+
+  validateDate(beforeDate);
+
+  return await workoutRepository.getPreviousExercisePerformances(
+    profileId,
+    exerciseIds,
+    beforeDate
+  );
+}
+
+export async function finishWorkout(
+  profileId: string,
+  workoutId: string
+): Promise<WorkoutDetails> {
+
+  return await workoutRepository.finishWorkout(
+    profileId,
+    workoutId
   );
 }

@@ -8,6 +8,10 @@ import type {
   DraftSetValues,
 } from '../types/WorkoutDetails';
 
+import type {
+  PreviousExercisePerformance,
+} from '../types/PreviousExercisePerformance';
+
 async function readWorkoutDetails(
   workout: Workout
 ): Promise<WorkoutDetails> {
@@ -116,7 +120,9 @@ export async function insertWorkout(
         routine.archivedAt !== null ||
         profile.activeRoutineId !== routine.id
       ) {
-        throw new Error('La rutina activa no está disponible.');
+        throw new Error(
+          'La rutina activa no está disponible.'
+        );
       }
 
       const day = await db.routineDays.get(
@@ -124,7 +130,9 @@ export async function insertWorkout(
       );
 
       if (!day || day.routineId !== routine.id) {
-        throw new Error('El día de entrenamiento no existe.');
+        throw new Error(
+          'El día de entrenamiento no existe.'
+        );
       }
 
       await db.workouts.add(workout);
@@ -158,7 +166,9 @@ export async function updateDraftSet(
       }
 
       if (workout.status !== 'DRAFT') {
-        throw new Error('El entrenamiento ya está finalizado.');
+        throw new Error(
+          'El entrenamiento ya está finalizado.'
+        );
       }
 
       const set = await db.workoutSets.get(setId);
@@ -192,6 +202,144 @@ export async function updateDraftSet(
       });
 
       return updatedSet;
+    }
+  );
+}
+
+export async function getPreviousExercisePerformances(
+  profileId: string,
+  exerciseIds: string[],
+  beforeDate: string
+): Promise<Map<string, PreviousExercisePerformance>> {
+
+  const performances =
+    new Map<string, PreviousExercisePerformance>();
+
+  if (exerciseIds.length === 0) {
+    return performances;
+  }
+
+  return await db.transaction(
+    'r',
+    [db.workouts, db.workoutSets],
+    async () => {
+
+      const workouts = await db.workouts
+        .where('[profileId+status]')
+        .equals([profileId, 'COMPLETED'])
+        .filter(workout => workout.date < beforeDate)
+        .toArray();
+
+      const workoutsById = new Map(
+        workouts.map(workout => [
+          workout.id,
+          workout,
+        ])
+      );
+
+      const sets = await db.workoutSets
+        .where('exerciseId')
+        .anyOf(exerciseIds)
+        .toArray();
+
+      for (const set of sets) {
+
+        const workout = workoutsById.get(set.workoutId);
+
+        if (!workout || !set.completed) {
+          continue;
+        }
+
+        const previous = performances.get(
+          set.exerciseId
+        );
+
+        if (!previous || workout.date > previous.date) {
+
+          performances.set(set.exerciseId, {
+            exerciseId: set.exerciseId,
+            workoutId: workout.id,
+            date: workout.date,
+            sets: [set],
+          });
+
+        } else if (workout.id === previous.workoutId) {
+
+          previous.sets.push(set);
+
+        }
+      }
+
+      for (const performance of performances.values()) {
+
+        performance.sets.sort(
+          (a, b) => a.setNumber - b.setNumber
+        );
+      }
+
+      return performances;
+    }
+  );
+}
+
+export async function finishWorkout(
+  profileId: string,
+  workoutId: string
+): Promise<WorkoutDetails> {
+
+  return await db.transaction(
+    'rw',
+    [db.workouts, db.workoutSets],
+    async () => {
+
+      const workout = await db.workouts.get(workoutId);
+
+      if (!workout || workout.profileId !== profileId) {
+        throw new Error('El entrenamiento no existe.');
+      }
+
+      const details = await readWorkoutDetails(workout);
+
+      if (workout.status === 'COMPLETED') {
+        return details;
+      }
+
+      const completedSets = details.sets.filter(
+        set => set.completed
+      );
+
+      if (completedSets.length === 0) {
+        throw new Error(
+          'Debes completar al menos una serie.'
+        );
+      }
+
+      const incompleteSetIds = details.sets
+        .filter(set => !set.completed)
+        .map(set => set.id);
+
+      if (incompleteSetIds.length > 0) {
+
+        await db.workoutSets.bulkDelete(
+          incompleteSetIds
+        );
+      }
+
+      const timestamp = new Date().toISOString();
+
+      const completedWorkout: Workout = {
+        ...workout,
+        status: 'COMPLETED',
+        updatedAt: timestamp,
+        completedAt: timestamp,
+      };
+
+      await db.workouts.put(completedWorkout);
+
+      return {
+        workout: completedWorkout,
+        sets: completedSets,
+      };
     }
   );
 }
