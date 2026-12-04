@@ -507,7 +507,7 @@ export default function WorkoutEditor({
         disabled={busy}
       >
 
-        {exerciseGroups.map(([exerciseId, sets], index) => {
+        {exerciseGroups.map(([exerciseId, sets]) => {
 
           const firstSet = sets[0];
 
@@ -532,11 +532,17 @@ export default function WorkoutEditor({
           return (
             <WorkoutExerciseCard
               key={`${exerciseId}-${details.workout.status}`}
+
               exerciseName={firstSet.exerciseName}
+
               sets={sets}
+
               previous={compatiblePrevious}
-              initiallyExpanded={index === 0}
+
+              initiallyExpanded={false}
+
               readOnly={isCompleted}
+
               busy={operationsDisabled}
 
               onSetChange={(setId, changes) =>
