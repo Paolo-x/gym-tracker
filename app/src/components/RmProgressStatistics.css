@@ -1,0 +1,209 @@
+/* ========================================
+   ESTADÍSTICAS DE RM
+======================================== */
+
+.rm-statistics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding-top: 16px;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.rm-statistics-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 4px;
+}
+
+.rm-statistics-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.rm-statistics-heading svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+
+/* ========================================
+   TARJETAS VERTICALES
+======================================== */
+
+.rm-statistic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  min-width: 0;
+  padding: 14px;
+
+  background: var(--color-background);
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.rm-statistic-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.rm-statistic-title svg {
+  color: var(--color-primary);
+}
+
+.rm-statistic-card > strong {
+  font-size: 20px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.rm-statistic-card > p {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rm-statistic-month {
+  text-transform: capitalize;
+}
+
+
+/* ========================================
+   COLORES DE COMPARACIONES
+======================================== */
+
+.rm-stat-positive {
+  color: #4ade80;
+}
+
+.rm-stat-negative {
+  color: #f87171;
+}
+
+.rm-stat-neutral {
+  color: var(--color-text-secondary);
+}
+
+
+/* ========================================
+   COMPARACIONES MENSUALES
+======================================== */
+
+.rm-monthly-details {
+  padding: 12px;
+
+  background: var(--color-background);
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.rm-monthly-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  min-height: 28px;
+
+  color: var(--color-primary);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  list-style: none;
+}
+
+.rm-monthly-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.rm-monthly-details summary svg {
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.rm-monthly-details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.rm-monthly-list {
+  display: flex;
+  flex-direction: column;
+
+  margin-top: 12px;
+}
+
+.rm-monthly-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 14px 0;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.rm-monthly-mark,
+.rm-monthly-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rm-monthly-mark > span,
+.rm-monthly-comparison > span {
+  color: var(--color-text-secondary);
+
+  font-size: 11px;
+}
+
+.rm-monthly-mark > strong {
+  color: var(--color-text);
+  font-size: 15px;
+}
+
+.rm-monthly-comparison > strong {
+  font-size: 13px;
+}
+
+.rm-monthly-comparison {
+  text-align: right;
+  margin-left: auto;
+}
+
+@media (max-width: 360px) {
+
+  .rm-statistic-card > strong {
+    font-size: 18px;
+  }
+
+  .rm-monthly-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rm-monthly-comparison {
+    margin-left: 0;
+    text-align: left;
+  }
+}

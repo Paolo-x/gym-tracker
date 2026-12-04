@@ -19,6 +19,9 @@ import {
   Tooltip,
 } from 'recharts';
 
+import RmProgressStatistics
+  from './RmProgressStatistics';
+
 import {
   observeRmProgress,
   buildRmProgress,
@@ -36,8 +39,7 @@ import type {
 import { defaultPersonalRecords }
   from '../constants/personalRecords';
 
-import { getLocalDate }
-  from '../utils/dateUtils';
+import { getLocalDate } from '../utils/dateUtils';
 
 import './ExerciseProgressChart.css';
 
@@ -141,6 +143,7 @@ export default function ExerciseProgressChart({
         );
 
         setLoading(false);
+
       },
 
     });
@@ -161,6 +164,7 @@ export default function ExerciseProgressChart({
       );
 
       return details ? [details] : [];
+
     });
 
   }, [records]);
@@ -290,9 +294,7 @@ export default function ExerciseProgressChart({
                 key={item.record.recordKey}
                 value={item.record.recordKey}
               >
-
                 {item.record.exerciseName}
-
               </option>
 
             ))}
@@ -567,6 +569,11 @@ export default function ExerciseProgressChart({
                 </div>
 
               </div>
+
+              <RmProgressStatistics
+                key={`${activeKey}-${period}`}
+                progress={progress}
+              />
 
             </>
 
