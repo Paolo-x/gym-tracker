@@ -1,6 +1,20 @@
 import { useEffect, useState } from 'react';
 
+import {
+  HashRouter,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router';
+
 import OnboardingPage from './pages/OnboardingPage';
+import HomePage from './pages/HomePage';
+import RoutinesPage from './pages/RoutinesPage';
+import WorkoutPage from './pages/WorkoutPage';
+import ProgressPage from './pages/ProgressPage';
+
+import MainLayout from './layouts/MainLayout';
+
 import { getProfile } from './services/profileService';
 import type { Profile } from './models/Profile';
 
@@ -52,14 +66,40 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>GymTracker</h1>
-      <p>by Paolo</p>
+    <HashRouter>
+      <Routes>
 
-      <h2>Bienvenido, {profile.name}</h2>
+        <Route element={<MainLayout />}>
 
-      <p>¿Listo para entrenar?</p>
-    </main>
+          <Route
+            index
+            element={<HomePage profile={profile} />}
+          />
+
+          <Route
+            path="routines"
+            element={<RoutinesPage />}
+          />
+
+          <Route
+            path="workout"
+            element={<WorkoutPage />}
+          />
+
+          <Route
+            path="progress"
+            element={<ProgressPage />}
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+
+        </Route>
+
+      </Routes>
+    </HashRouter>
   );
 }
 
