@@ -142,9 +142,6 @@ export async function savePersonalRecord(
         );
       }
 
-      const previous =
-        history[history.length - 2];
-
       const updatedRecord: PersonalRecord = {
         ...existing,
 
@@ -194,14 +191,8 @@ export async function savePersonalRecord(
 
       } else {
 
-        if (
-          previous &&
-          record.date < previous.date
-        ) {
-          throw new Error(
-            'La fecha corregida no puede ser anterior al récord previo.'
-          );
-        }
+        // EDIT: permite corregir el peso y la fecha
+        // sin generar un nuevo registro histórico.
 
         await db.personalRecordHistory.put({
           ...latest,

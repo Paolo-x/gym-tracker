@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-
 import type { FormEvent } from 'react';
 
 import {
@@ -49,9 +48,7 @@ interface ProgressPageProps {
 
 interface RecordDraft {
   mode: 'CREATE' | 'UPDATE' | 'EDIT';
-
   recordKey: PersonalRecordKey | '';
-
   weight: string;
   date: string;
 }
@@ -60,7 +57,6 @@ interface RecordCardProps {
   details: PersonalRecordDetails;
   weighted: boolean;
   busy: boolean;
-
   onUpdate: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -161,11 +157,9 @@ function ConfirmationDialog({
     }
 
     return () => {
-
       if (dialog?.open) {
         dialog.close();
       }
-
     };
 
   }, []);
@@ -176,7 +170,6 @@ function ConfirmationDialog({
       className="record-confirmation-dialog"
       aria-labelledby="record-confirmation-title"
       aria-describedby="record-confirmation-message"
-
       onCancel={event => {
         event.preventDefault();
         onCancel();
@@ -235,7 +228,6 @@ function RecordCard({
     useState(false);
 
   const previous = history[history.length - 2];
-
   const first = history[0];
 
   return (
@@ -248,11 +240,9 @@ function RecordCard({
           <h3>{record.exerciseName}</h3>
 
           {weighted && (
-
             <span className="record-load-label">
               Lastre
             </span>
-
           )}
 
         </div>
@@ -265,7 +255,6 @@ function RecordCard({
             aria-label={`Opciones de ${record.exerciseName}`}
             aria-expanded={menuOpen}
             disabled={busy}
-
             onClick={() =>
               setMenuOpen(previous => !previous)
             }
@@ -280,7 +269,6 @@ function RecordCard({
               <button
                 type="button"
                 disabled={busy}
-
                 onClick={() => {
                   setMenuOpen(false);
                   onEdit();
@@ -294,7 +282,6 @@ function RecordCard({
                 type="button"
                 className="record-menu-delete"
                 disabled={busy}
-
                 onClick={() => {
                   setMenuOpen(false);
                   onDelete();
@@ -341,11 +328,8 @@ function RecordCard({
           </strong>
 
           <p>
-
             Récord anterior:{' '}
-
             {formatWeight(previous.weightKg)} kg × 1
-
           </p>
 
         </div>
@@ -393,9 +377,7 @@ function RecordCard({
                 <div>
 
                   <strong>
-
                     {formatWeight(item.weightKg)} kg × 1
-
                   </strong>
 
                   <span>
@@ -436,9 +418,7 @@ function RecordCard({
 
           <div className="record-total-progress">
 
-            <span>
-              Variación acumulada
-            </span>
+            <span>Variación acumulada</span>
 
             <strong
               className={getComparisonClass(
@@ -462,7 +442,7 @@ function RecordCard({
   );
 }
 
-export default function ProgressPage({
+export default function PersonalRecordsPanel({
   profile,
 }: ProgressPageProps) {
 
@@ -477,11 +457,8 @@ export default function ProgressPage({
   const [confirmation, setConfirmation] =
     useState<ConfirmationData | null>(null);
 
-  const [loading, setLoading] =
-    useState(true);
-
-  const [busy, setBusy] =
-    useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
 
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
@@ -572,12 +549,6 @@ export default function ProgressPage({
     ? recordsByKey.get(draft.recordKey)
     : undefined;
 
-  const previousRecord = selectedRecord
-    ? selectedRecord.history[
-        selectedRecord.history.length - 2
-      ]
-    : undefined;
-
   const highestWeight = selectedRecord
     ? Math.max(
         selectedRecord.record.weightKg,
@@ -604,11 +575,12 @@ export default function ProgressPage({
     selectedRecord &&
     parsedWeight > highestWeight;
 
+  // Solamente UPDATE tiene una fecha mínima.
+  // CREATE y EDIT permiten cualquier fecha pasada.
+
   const minDate = draft?.mode === 'UPDATE'
     ? selectedRecord?.record.date
-    : draft?.mode === 'EDIT'
-      ? previousRecord?.date
-      : undefined;
+    : undefined;
 
   function resetMessages() {
     setError('');
@@ -682,9 +654,7 @@ export default function ProgressPage({
 
     try {
 
-      const saved = await savePersonalRecord(
-        input
-      );
+      const saved = await savePersonalRecord(input);
 
       setRecords(previous => [
 
@@ -791,12 +761,9 @@ export default function ProgressPage({
 
     const input: SavePersonalRecordInput = {
       profileId,
-
       recordKey: draft.recordKey,
-
       weightKg: parsedWeight,
       date: draft.date,
-
       mode: draft.mode,
     };
 
@@ -809,13 +776,21 @@ export default function ProgressPage({
         message:
           `Modificarás tu marca de ${
             selectedDefinition.name
-          } de ${
+          }.\n\n` +
+
+          `Peso: ${
             formatWeight(
               selectedRecord?.record.weightKg ?? 0
             )
-          } kg a ${
+          } kg → ${
             formatWeight(parsedWeight)
-          } kg.\n\n` +
+          } kg.\n` +
+
+          `Fecha: ${
+            selectedRecord
+              ? formatDate(selectedRecord.record.date)
+              : '—'
+          } → ${formatDate(draft.date)}.\n\n` +
 
           'Esta modificación es únicamente una corrección. ' +
           'No se registrará como un nuevo récord ni como una nueva mejora. ' +
@@ -887,9 +862,7 @@ export default function ProgressPage({
         setDraft(null);
       }
 
-      setMessage(
-        'Marca personal eliminada.'
-      );
+      setMessage('Marca personal eliminada.');
 
     } catch (error) {
 
@@ -972,7 +945,6 @@ export default function ProgressPage({
             <button
               type="button"
               className="secondary-button full-width"
-
               onClick={() => {
                 setLoading(true);
                 setReloadVersion(
@@ -1100,13 +1072,11 @@ export default function ProgressPage({
           <div className="section-header">
 
             <h2>
-
               {draft.mode === 'CREATE'
                 ? 'Agregar RM'
                 : draft.mode === 'UPDATE'
                   ? 'Actualizar RM'
                   : 'Editar RM'}
-
             </h2>
 
             <button
@@ -1213,10 +1183,8 @@ export default function ProgressPage({
                   selectedRecord.record.weightKg && (
 
                   <p>
-
                     Debes superar tu mayor marca
                     histórica de {formatWeight(highestWeight)} kg.
-
                   </p>
 
                 )}
@@ -1314,12 +1282,14 @@ export default function ProgressPage({
               disabled={busy}
               required
 
-              onChange={event =>
+              onChange={event => {
                 setDraft({
                   ...draft,
                   date: event.target.value,
-                })
-              }
+                });
+
+                setError('');
+              }}
             />
 
             {error && (
