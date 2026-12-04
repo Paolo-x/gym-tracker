@@ -106,7 +106,9 @@ export async function startWorkout(
     .sort((a, b) => a.position - b.position);
 
   if (routineExercises.length === 0) {
-    throw new Error('El día no tiene ejercicios registrados.');
+    throw new Error(
+      'El día no tiene ejercicios registrados.'
+    );
   }
 
   const exercises = await getExercises();
@@ -290,6 +292,28 @@ export async function finishWorkout(
 ): Promise<WorkoutDetails> {
 
   return await workoutRepository.finishWorkout(
+    profileId,
+    workoutId
+  );
+}
+
+export async function reopenWorkout(
+  profileId: string,
+  workoutId: string
+): Promise<WorkoutDetails> {
+
+  return await workoutRepository.reopenWorkout(
+    profileId,
+    workoutId
+  );
+}
+
+export async function deleteWorkout(
+  profileId: string,
+  workoutId: string
+): Promise<void> {
+
+  return await workoutRepository.deleteWorkout(
     profileId,
     workoutId
   );

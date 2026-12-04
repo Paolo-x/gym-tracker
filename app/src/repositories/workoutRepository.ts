@@ -26,10 +26,7 @@ async function readWorkoutDetails(
     a.setNumber - b.setNumber
   );
 
-  return {
-    workout,
-    sets,
-  };
+  return { workout, sets };
 }
 
 export async function getWorkoutByDate(
@@ -136,13 +133,9 @@ export async function insertWorkout(
       }
 
       await db.workouts.add(workout);
-
       await db.workoutSets.bulkAdd(sets);
 
-      return {
-        workout,
-        sets,
-      };
+      return { workout, sets };
     }
   );
 }
@@ -266,7 +259,6 @@ export async function getPreviousExercisePerformances(
         } else if (workout.id === previous.workoutId) {
 
           previous.sets.push(set);
-
         }
       }
 
@@ -314,17 +306,6 @@ export async function finishWorkout(
         );
       }
 
-      const incompleteSetIds = details.sets
-        .filter(set => !set.completed)
-        .map(set => set.id);
-
-      if (incompleteSetIds.length > 0) {
-
-        await db.workoutSets.bulkDelete(
-          incompleteSetIds
-        );
-      }
-
       const timestamp = new Date().toISOString();
 
       const completedWorkout: Workout = {
@@ -336,10 +317,73 @@ export async function finishWorkout(
 
       await db.workouts.put(completedWorkout);
 
+      // Conservamos todas las series para poder
+      // continuar el entrenamiento posteriormente.
+
       return {
         workout: completedWorkout,
-        sets: completedSets,
+        sets: details.sets,
       };
+    }
+  );
+}
+
+export async function reopenWorkout(
+  profileId: string,
+  workoutId: string
+): Promise<WorkoutDetails> {
+
+  return await db.transaction(
+    'rw',
+    [db.workouts, db.workoutSets],
+    async () => {
+
+      const workout = await db.workouts.get(workoutId);
+
+      if (!workout || workout.profileId !== profileId) {
+        throw new Error('El entrenamiento no existe.');
+      }
+
+      if (workout.status === 'DRAFT') {
+        return await readWorkoutDetails(workout);
+      }
+
+      const reopenedWorkout: Workout = {
+        ...workout,
+        status: 'DRAFT',
+        completedAt: null,
+        updatedAt: new Date().toISOString(),
+      };
+
+      await db.workouts.put(reopenedWorkout);
+
+      return await readWorkoutDetails(reopenedWorkout);
+    }
+  );
+}
+
+export async function deleteWorkout(
+  profileId: string,
+  workoutId: string
+): Promise<void> {
+
+  await db.transaction(
+    'rw',
+    [db.workouts, db.workoutSets],
+    async () => {
+
+      const workout = await db.workouts.get(workoutId);
+
+      if (!workout || workout.profileId !== profileId) {
+        throw new Error('El entrenamiento no existe.');
+      }
+
+      await db.workoutSets
+        .where('workoutId')
+        .equals(workoutId)
+        .delete();
+
+      await db.workouts.delete(workoutId);
     }
   );
 }

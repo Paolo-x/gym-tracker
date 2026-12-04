@@ -56,6 +56,9 @@ export default function WorkoutPage({
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
+  const [reloadVersion, setReloadVersion] =
+    useState(0);
+
   useEffect(() => {
 
     let active = true;
@@ -120,9 +123,12 @@ export default function WorkoutPage({
 
           setRoutine(details);
           setWorkout(null);
-          setSelectedDayId(selectedDay?.id ?? '');
-          setError('');
 
+          setSelectedDayId(
+            selectedDay?.id ?? ''
+          );
+
+          setError('');
         }
 
       } catch {
@@ -152,6 +158,7 @@ export default function WorkoutPage({
     activeRoutineId,
     requestedDayId,
     date,
+    reloadVersion,
   ]);
 
   async function handleStart() {
@@ -187,6 +194,17 @@ export default function WorkoutPage({
     }
   }
 
+  function handleWorkoutDeleted() {
+
+    setLoading(true);
+    setWorkout(null);
+    setRoutine(null);
+    setSelectedDayId('');
+    setError('');
+
+    setReloadVersion(previous => previous + 1);
+  }
+
   const selectedDay = routine?.days.find(
     day => day.id === selectedDayId
   );
@@ -211,6 +229,7 @@ export default function WorkoutPage({
           key={workout.workout.id}
           profileId={profileId}
           initialDetails={workout}
+          onDeleted={handleWorkoutDeleted}
         />
 
       ) : (
@@ -292,7 +311,9 @@ export default function WorkoutPage({
                   <button
                     type="button"
                     className="primary-button full-width"
-                    disabled={starting || exerciseCount === 0}
+                    disabled={
+                      starting || exerciseCount === 0
+                    }
                     onClick={() => void handleStart()}
                   >
                     <Dumbbell size={20} />

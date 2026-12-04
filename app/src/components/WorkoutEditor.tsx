@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 
+import {
+  RotateCcw,
+  Trash2,
+  CheckCircle2,
+} from 'lucide-react';
+
 import WorkoutExerciseCard from './WorkoutExerciseCard';
 
 import {
   updateDraftSet,
   getPreviousExercisePerformances,
   finishWorkout,
+  reopenWorkout,
+  deleteWorkout,
 } from '../services/workoutService';
 
 import {
@@ -27,11 +35,13 @@ import type {
 interface WorkoutEditorProps {
   profileId: string;
   initialDetails: WorkoutDetails;
+  onDeleted: () => void;
 }
 
 export default function WorkoutEditor({
   profileId,
   initialDetails,
+  onDeleted,
 }: WorkoutEditorProps) {
 
   const [details, setDetails] =
@@ -76,11 +86,12 @@ export default function WorkoutEditor({
           ),
         ];
 
-        const result = await getPreviousExercisePerformances(
-          profileId,
-          exerciseIds,
-          initialDetails.workout.date
-        );
+        const result =
+          await getPreviousExercisePerformances(
+            profileId,
+            exerciseIds,
+            initialDetails.workout.date
+          );
 
         if (active) {
           setPrevious(result);
@@ -107,7 +118,6 @@ export default function WorkoutEditor({
   function replaceDetails(updated: WorkoutDetails) {
 
     currentDetails.current = updated;
-
     setDetails(updated);
   }
 
@@ -122,7 +132,6 @@ export default function WorkoutEditor({
     };
 
     pendingCount.current += 1;
-
     setPending(pendingCount.current);
 
     saveQueue.current = saveQueue.current
@@ -139,7 +148,6 @@ export default function WorkoutEditor({
       .catch(error => {
 
         saveFailedRef.current = true;
-
         setSaveFailed(true);
 
         setError(
@@ -152,9 +160,7 @@ export default function WorkoutEditor({
       .finally(() => {
 
         pendingCount.current -= 1;
-
         setPending(pendingCount.current);
-
       });
   }
 
@@ -229,8 +235,7 @@ export default function WorkoutEditor({
     if (
       busyRef.current ||
       pendingCount.current > 0 ||
-      saveFailedRef.current ||
-      currentDetails.current.workout.status !== 'DRAFT'
+      saveFailedRef.current
     ) {
       return;
     }
@@ -257,12 +262,20 @@ export default function WorkoutEditor({
     } finally {
 
       busyRef.current = false;
-
       setBusy(false);
     }
   }
 
   async function handleFinish() {
+
+    if (
+      busyRef.current ||
+      pendingCount.current > 0 ||
+      saveFailedRef.current ||
+      currentDetails.current.workout.status !== 'DRAFT'
+    ) {
+      return;
+    }
 
     const sets = currentDetails.current.sets;
 
@@ -272,25 +285,22 @@ export default function WorkoutEditor({
 
     if (completedCount === 0) {
 
-      setError('Debes completar al menos una serie.');
+      setError(
+        'Debes completar al menos una serie.'
+      );
 
       return;
     }
 
-    const incompleteCount =
-      sets.length - completedCount;
+    const confirmed = window.confirm(
+      '¿Finalizar entrenamiento?\n\n' +
+      `${completedCount} de ${sets.length} series completadas.\n\n` +
+      'Solo las series completadas se incluirán en el progreso.\n' +
+      'Podrás continuar el entrenamiento posteriormente.'
+    );
 
-    if (incompleteCount > 0) {
-
-      const confirmed = window.confirm(
-        `Hay ${incompleteCount} series sin marcar. ` +
-        'Solo se guardarán las series completadas. ' +
-        '¿Finalizar entrenamiento?'
-      );
-
-      if (!confirmed) {
-        return;
-      }
+    if (!confirmed) {
+      return;
     }
 
     await runMutation(() =>
@@ -298,10 +308,90 @@ export default function WorkoutEditor({
     );
   }
 
+  async function handleReopen() {
+
+    if (
+      currentDetails.current.workout.status !== 'COMPLETED'
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      '¿Continuar el entrenamiento?\n\n' +
+      'Podrás modificar tus series y completar las pendientes. ' +
+      'El entrenamiento volverá a estar en curso.'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    await runMutation(() =>
+      reopenWorkout(profileId, workoutId)
+    );
+  }
+
+  async function handleDelete() {
+
+    if (
+      busyRef.current ||
+      pendingCount.current > 0
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      '¿Eliminar entrenamiento?\n\n' +
+      'Se eliminarán todas sus series y resultados.\n\n' +
+      'Podrás comenzar un nuevo entrenamiento con tu rutina actualizada.\n\n' +
+      'Esta acción no se puede deshacer.'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    busyRef.current = true;
+
+    setBusy(true);
+    setError('');
+
+    try {
+
+      await deleteWorkout(
+        profileId,
+        workoutId
+      );
+
+      onDeleted();
+
+    } catch (error) {
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo eliminar el entrenamiento.'
+      );
+
+    } finally {
+
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  const completedCount = details.sets.filter(
+    set => set.completed
+  ).length;
+
+  const visibleSets = isCompleted
+    ? details.sets.filter(set => set.completed)
+    : details.sets;
+
   const groupedExercises =
     new Map<string, WorkoutSet[]>();
 
-  for (const set of details.sets) {
+  for (const set of visibleSets) {
 
     const group = groupedExercises.get(
       set.exerciseId
@@ -340,12 +430,17 @@ export default function WorkoutEditor({
           {details.workout.bodyWeightKg} kg corporal
         </p>
 
+        <p>
+          {completedCount} de {details.sets.length}
+          {' series completadas'}
+        </p>
+
         <p className="workout-save-status" role="status">
 
-          {isCompleted
-            ? 'Entrenamiento finalizado'
-            : pending > 0 || busy
-              ? 'Guardando cambios...'
+          {busy || pending > 0
+            ? 'Procesando cambios...'
+            : isCompleted
+              ? 'Entrenamiento finalizado'
               : saveFailed
                 ? 'Hay cambios sin guardar'
                 : 'Cambios guardados localmente'}
@@ -379,6 +474,34 @@ export default function WorkoutEditor({
 
       )}
 
+      {isCompleted && (
+
+        <article className="home-card">
+
+          <CheckCircle2 size={28} />
+
+          <h2>Entrenamiento finalizado</h2>
+
+          <p>
+            Tus series completadas se han registrado.
+            Puedes continuar entrenando si necesitas
+            modificar o agregar series.
+          </p>
+
+          <button
+            type="button"
+            className="primary-button full-width"
+            disabled={operationsDisabled}
+            onClick={() => void handleReopen()}
+          >
+            <RotateCcw size={18} />
+            Continuar entrenamiento
+          </button>
+
+        </article>
+
+      )}
+
       <fieldset
         className="workout-exercise-list"
         disabled={busy}
@@ -408,7 +531,7 @@ export default function WorkoutEditor({
 
           return (
             <WorkoutExerciseCard
-              key={exerciseId}
+              key={`${exerciseId}-${details.workout.status}`}
               exerciseName={firstSet.exerciseName}
               sets={sets}
               previous={compatiblePrevious}
@@ -445,7 +568,7 @@ export default function WorkoutEditor({
 
       </fieldset>
 
-      {!isCompleted ? (
+      {!isCompleted && (
 
         <button
           type="button"
@@ -453,23 +576,21 @@ export default function WorkoutEditor({
           disabled={operationsDisabled}
           onClick={() => void handleFinish()}
         >
+          <CheckCircle2 size={20} />
           Finalizar entrenamiento
         </button>
 
-      ) : (
-
-        <article className="home-card">
-
-          <h2>Entrenamiento finalizado</h2>
-
-          <p>
-            Tus series se han guardado correctamente
-            en el historial.
-          </p>
-
-        </article>
-
       )}
+
+      <button
+        type="button"
+        className="secondary-button danger-button full-width"
+        disabled={busy || pending > 0}
+        onClick={() => void handleDelete()}
+      >
+        <Trash2 size={18} />
+        Eliminar entrenamiento
+      </button>
 
     </section>
   );
