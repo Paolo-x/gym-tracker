@@ -5,3 +5,8 @@ export interface WorkoutDetails {
   workout: Workout;
   sets: WorkoutSet[];
 }
+
+export type DraftSetValues = Pick<
+  WorkoutSet,
+  'weightKg' | 'reps' | 'rir' | 'pause' | 'completed'
+>;
